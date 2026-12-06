@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.6.1
+# Nexora Glass UI — v0.7.0
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -19,7 +19,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.6 at the site root, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.7 at the site root, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -69,5 +69,11 @@ The persistent-announcements Storybook fixture uses a monotonic ref counter inst
 ## Advanced Layouts & Dashboards (v0.6)
 Open Builder in the workspace navigation, or Layouts/DashboardBuilder in Storybook. Four fictional templates cover SaaS, Analytics, Cloud Operations and AI Agents. GlassWidget supports desktop native drag-and-drop ordering, accessible move buttons and compact/wide sizes. On narrow screens widgets stack vertically; move buttons work on touch. GlassSplitView provides a pointer and keyboard-adjustable desktop divider (45–80%); small screens stack panels. GlassNavigation provides collapsible nested template groups. GlassChart offers interactive period selection with accessible text. The current template, order, size and divider are saved locally under nexora-dashboard-v1; switching templates resets the layout to that template's defaults. Invalid or unavailable storage falls back safely; no backend or live metrics. The latest stable v0.5.2 is archived at /v0.5/. Tests cover pure layout logic and browser interactions; manual Safari and actual assistive-technology testing remain necessary.
 
+## Theme Builder (v0.7)
+Open Themes in the sidebar or Design/ThemeBuilder in Storybook. Four presets (Light Glass, Night Glass, Ocean, Graphite) and editable accent, ink, background gradient endpoints, glass surface, opacity, blur, saturation, corner radius and CSS transition duration. Preset/base appearance selection replaces the draft. The preview is scoped; it does not change the workspace theme or portal colors. The draft persists locally under nexora-theme-builder-v1. JSON import validates the version and mode, normalizes supported values, bounds numeric tokens and rejects unsupported schema versions. CSS exports extend the existing Nexora stylesheet: import styles.css, then the exported CSS, and add the indicated light/night and nexora-custom-theme classes to the desired scope. JSON preserves the editable draft. Both formats support clipboard and file download. Button contrast is computed from solid foreground/background colors; sampled glass contrast is an approximation using alpha compositing at the gradient endpoints, not a WCAG conformance audit. Motion duration adjusts the CSS duration tokens, not the physical spring engine or reduced-motion settings. The corrected v0.6.1 demo is retained at /v0.6/. Safari and assistive-technology checks remain manual.
+
 ## Dashboard accessibility patch (v0.6.1, Copilot PR #9)
 Chart period buttons expose the same visible label in their accessible name (for example Period 4: 22). Widget resize buttons expose the actual action, Wide or Compact, followed by the widget title; they are action buttons rather than toggles with changing labels. The persistent dashboard status region replaces a sequence-keyed child for each action, including repeated identical announcements. Two Chromium regressions verify visible/accessibility labels and repeated live-region DOM updates. Actual speech-input and screen-reader output still require manual validation.
+
+### Theme Builder regression fixes
+The JSON import textarea uses an explicit stable label and error description; validation rejects non-string modes without coercion. Exported CSS applies background and ink to the custom wrapper itself. Browser regressions check invalid-to-valid import and computed styles of an exported nested theme.
