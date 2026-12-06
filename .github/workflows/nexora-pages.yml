@@ -30,6 +30,20 @@ jobs:
         run: npm test
       - name: Typecheck and build
         run: npm run build
+      - name: Checkout pinned v0.2 sources
+        uses: actions/checkout@v4
+        with:
+          ref: ac1d54c660be6902ea257c144710af5f0a540534
+          path: archive-v02
+      - name: Build historical v0.2
+        working-directory: archive-v02/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve React v0.2 demo
+        run: |
+          mkdir -p dist/v0.2
+          cp -r ../archive-v02/react/dist/. dist/v0.2/
       - name: Preserve static v0.1 demo
         run: |
           mkdir -p dist/v0.1
