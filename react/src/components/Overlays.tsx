@@ -7,7 +7,7 @@ export function GlassModal({open,onClose,title,children,footer}:GlassModalProps)
  const ref=useRef<HTMLDialogElement>(null),uid=useId(),returnFocus=useRef<HTMLElement|null>(null);
  useEffect(()=>{
   const dialog=ref.current;if(!dialog)return;
-  if(open&&!dialog.open){returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;dialog.showModal();}
+  if(open&&!dialog.open){returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;dialog.showModal();dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus();}
   if(!open&&dialog.open){dialog.close();returnFocus.current?.focus();}
   return ()=>{if(dialog.open){dialog.close();returnFocus.current?.focus();}};
  },[open]);
@@ -27,5 +27,5 @@ export function GlassCommandPalette({open,onClose,commands,onSelect}:GlassComman
  useEffect(()=>{if(!open){setQuery('');setActive(0);}},[open]);
  function choose(id:string){onClose();onSelect(id);}
  function submit(e:FormEvent){e.preventDefault();if(selected)choose(selected.id);}
- return <GlassModal open={open} onClose={onClose} title="Command palette"><form onSubmit={submit}><GlassInput label="Search commands" value={query} onChange={e=>{setQuery(e.target.value);setActive(0);}} onKeyDown={e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const delta=e.key==='ArrowDown'?1:-1;setActive(i=>(i+delta+results.length)%Math.max(1,results.length));}}} placeholder="Type a command…" autoFocus autoComplete="off"/><p className="command-hint" aria-live="polite">{results.length} commands · ↑ ↓ and Enter</p><div className="glass-command-list">{results.map(c=><button type="button" className={'glass-command '+(selected?.id===c.id?'command-active':'')} key={c.id} onClick={()=>choose(c.id)}>{c.label}{c.hint&&<small>{c.hint}</small>}</button>)}{!results.length&&<p>No matching commands.</p>}</div></form></GlassModal>;
+ return <GlassModal open={open} onClose={onClose} title="Command palette"><form onSubmit={submit}><GlassInput label="Search commands" value={query} onChange={e=>{setQuery(e.target.value);setActive(0);}} onKeyDown={e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const delta=e.key==='ArrowDown'?1:-1;setActive(i=>(i+delta+results.length)%Math.max(1,results.length));}}} placeholder="Type a command…" data-initial-focus="" autoComplete="off"/><p className="command-hint" aria-live="polite">{results.length} commands · ↑ ↓ and Enter{selected?' · Selected: '+selected.label:''}</p><div className="glass-command-list">{results.map(c=><button type="button" className={'glass-command '+(selected?.id===c.id?'command-active':'')} key={c.id} onClick={()=>choose(c.id)}>{c.label}{c.hint&&<small>{c.hint}</small>}</button>)}{!results.length&&<p>No matching commands.</p>}</div></form></GlassModal>;
 }
