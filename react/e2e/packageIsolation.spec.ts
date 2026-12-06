@@ -1,0 +1,38 @@
+import {test,expect} from '@playwright/test';
+const app='http://127.0.0.1:4174/';
+test.use({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+test('installed package styles do not leak to host body, generic classes or controls',async({page})=>{
+ await page.goto(app);
+ const host=page.getByTestId('host-area');
+ await expect(host.getByRole('heading')).toHaveCSS('font-size','19px');
+ await expect(host.getByRole('heading')).toHaveCSS('margin-top','11px');
+ await expect(host.getByTestId('host-card')).toHaveCSS('padding','3px');
+ await expect(host.getByTestId('host-card')).toHaveCSS('background-color','rgb(240, 230, 220)');
+ await expect(host.getByRole('button')).toHaveCSS('background-color','rgb(210, 220, 230)');
+ await expect(page.locator('body')).toHaveCSS('margin-top','13px');
+ await expect(page.locator('body')).toHaveCSS('background-color','rgb(250, 245, 230)');
+ await expect.poll(()=>host.evaluate(el=>getComputedStyle(el).getPropertyValue('--glass').trim())).toBe('');
+ const scope=page.getByTestId('consumer-scope');
+ const button=scope.getByRole('button',{name:'Count 0'});
+ await expect(button).toHaveCSS('background-color','rgb(7, 89, 133)');
+ await button.click();
+ await expect(scope.getByRole('button',{name:'Count 1'})).toBeVisible();
+ await expect(scope.getByRole('textbox',{name:'Workspace name'})).toHaveCSS('min-height','44px');
+ await scope.getByRole('button',{name:'Show toast'}).click();
+ const toast=page.locator('.glass-toast-stack');
+ await expect(toast).toBeVisible();
+ await expect(toast).toHaveCSS('position','fixed');
+ await expect(toast).toHaveCSS('color','rgb(32, 50, 84)');
+ await expect(toast.getByRole('button',{name:'Dismiss Saved'})).toBeVisible();
+ await toast.getByRole('button',{name:'Dismiss Saved'}).click();
+ await expect(toast.getByText('Saved')).toHaveCount(0);
+});
+test('independent dark scope and reduced effects do not change host appearance',async({page})=>{
+ await page.goto(app);
+ const dark=page.getByTestId('night-scope');
+ const button=dark.getByRole('button',{name:'Night action'});
+ await expect(button).toHaveCSS('background-color','rgb(181, 191, 255)');
+ await expect(dark.locator('.glass')).toHaveCSS('backdrop-filter','none');
+ await expect(page.locator('body')).not.toHaveClass(/night/);
+ await expect(page.locator('body')).not.toHaveAttribute('data-effects',/.+/);
+});

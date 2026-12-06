@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 const root=process.cwd(),dist=resolve('package-dist'),report=resolve('quality-reports');
@@ -57,7 +57,10 @@ try{
    await writeFile(join(target,'smoke.mjs'),"import assert from 'node:assert/strict';\nimport {createElement} from 'react';\nimport {renderToString} from 'react-dom/server';\nimport {GlassCard} from 'nexora-glass-ui';\nimport {GlassButton} from 'nexora-glass-ui/core';\nimport {GlassChart} from 'nexora-glass-ui/layouts';\nimport {themePresets} from 'nexora-glass-ui/theme';\nassert.match(renderToString(createElement(GlassCard,null,createElement(GlassButton,null,'Ready'))),/Ready/);\nassert.equal(typeof GlassChart,'function');assert.equal(themePresets.ocean.mode,'light');\n");
    run(process.execPath,['smoke.mjs'],target);
    assert.ok((await readdir(join(target,'dist','assets'))).some(f=>f.endsWith('.css')));
+   const consumerDist=resolve(root,'package-consumer-dist');
+   await rm(consumerDist,{recursive:true,force:true});
+   await cp(join(target,'dist'),consumerDist,{recursive:true});
   }
  }
- await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,checks:['tarball contents','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build']},null,2));
+ await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,checks:['tarball contents','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
 }finally{await rm(temp,{recursive:true,force:true});}

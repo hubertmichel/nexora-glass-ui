@@ -25,7 +25,7 @@ for(const file of await declarations(root)){
  const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
  const literals=[],edits=[];
  function visit(node){
-  if(ts.isImportDeclaration(node)&&!node.importClause&&ts.isStringLiteral(node.moduleSpecifier)&&node.moduleSpecifier.text==='../styles.css'&&file===resolve(root,'library/index.d.ts')){
+  if(ts.isImportDeclaration(node)&&!node.importClause&&ts.isStringLiteral(node.moduleSpecifier)&&node.moduleSpecifier.text==='./scoped.generated.css'&&file===resolve(root,'library/index.d.ts')){
    // The emitted library JS has extracted CSS. Consumers import the CSS
    // subpath explicitly; there is no corresponding file under types/.
    edits.push({start:node.getStart(ast),end:node.end,text:''});
