@@ -1,4 +1,4 @@
-:root {
+:root, .light {
   color-scheme: light;
   --ink: #203254;
   --muted: #465b7c;
