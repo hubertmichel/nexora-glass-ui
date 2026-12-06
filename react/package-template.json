@@ -1,0 +1,24 @@
+{
+ "name":"nexora-glass-ui",
+ "version":"0.9.0",
+ "description":"Nexora Liquid Glass-inspired React component library",
+ "type":"module",
+ "private":true,
+ "module":"./index.js",
+ "types":"./types/library/index.d.ts",
+ "exports":{
+  ".":{"types":"./types/library/index.d.ts","import":"./index.js"},
+  "./core":{"types":"./types/library/core.d.ts","import":"./core.js"},
+  "./layouts":{"types":"./types/library/layouts.d.ts","import":"./layouts.js"},
+  "./theme":{"types":"./types/library/theme.d.ts","import":"./theme.js"},
+  "./styles.css":"./styles.css",
+  "./package.json":"./package.json"
+ },
+ "sideEffects":["**/*.css"],
+ "peerDependencies":{"react":"^19.0.0","react-dom":"^19.0.0"},
+ "engines":{"node":">=22.12.0"},
+ "bin":{"create-nexora":"./bin/create-nexora.mjs"},
+ "files":["*.js","*.js.map","styles.css","chunks","types","bin","templates","README.md"],
+ "repository":{"type":"git","url":"git+https://github.com/hubertmichel/nexora-glass-ui.git"},
+ "publishConfig":{"access":"restricted"}
+}

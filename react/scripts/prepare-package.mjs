@@ -1,0 +1,10 @@
+import {copyFile,cp,mkdir,readFile,writeFile,chmod} from 'node:fs/promises';
+const metadata=JSON.parse(await readFile('package-template.json','utf8'));
+const app=JSON.parse(await readFile('package.json','utf8'));
+metadata.version=app.version;
+await mkdir('package-dist/bin',{recursive:true});
+await copyFile('scripts/create-nexora.mjs','package-dist/bin/create-nexora.mjs');
+await chmod('package-dist/bin/create-nexora.mjs',0o755);
+await cp('templates','package-dist/templates',{recursive:true});
+await copyFile('PACKAGE.md','package-dist/README.md');
+await writeFile('package-dist/package.json',JSON.stringify(metadata,null,2)+'\n');
