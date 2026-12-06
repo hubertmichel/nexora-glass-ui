@@ -13,17 +13,17 @@ export const projects = [
   { name:'Mobile app', description:'Development', progress:62 },
   { name:'Marketing campaign', description:'Growth', progress:100 }
 ] as const;
-export interface WorkspaceState { page: Page; previous: Page | null; collapsed: boolean; projectsOpen: boolean; filter: ProjectFilter; read: string[]; selectedMessage: string | null }
+export interface WorkspaceState { page: Page; previous: Page | null; visited: Page[]; collapsed: boolean; projectsOpen: boolean; filter: ProjectFilter; read: string[]; selectedMessage: string | null }
 export type Action =
   | { type:'navigate'; page: Page; mobile?: boolean }
   | { type:'toggle-sidebar' } | { type:'collapse' } | { type:'toggle-projects' }
   | { type:'select-project'; filter: ProjectFilter; mobile?: boolean }
   | { type:'read-message'; id: string };
 export function initialState(collapsed = false): WorkspaceState {
-  return { page:'Dashboard', previous:null, collapsed, projectsOpen:true, filter:'All projects', read:[], selectedMessage:null };
+  return { page:'Dashboard', previous:null, visited:['Dashboard'], collapsed, projectsOpen:true, filter:'All projects', read:[], selectedMessage:null };
 }
 function navigate(state: WorkspaceState, page: Page, mobile = false): WorkspaceState {
-  return { ...state, page, previous:page === state.page ? state.previous : state.page, collapsed:mobile || state.collapsed };
+  return { ...state, page, visited:state.visited.includes(page)?state.visited:[...state.visited,page], previous:page === state.page ? state.previous : state.page, collapsed:mobile || state.collapsed };
 }
 export function reducer(state: WorkspaceState, action: Action): WorkspaceState {
   switch(action.type) {
