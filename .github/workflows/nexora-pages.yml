@@ -34,12 +34,26 @@ jobs:
         run: npm run build-storybook
       - name: Install Chromium for browser regression
         run: npx playwright install --with-deps chromium
-      - name: Browser theme regression tests
+      - name: Browser regression tests
         run: npm run test:browser
       - name: Include Storybook catalog
         run: |
           mkdir -p dist/storybook
           cp -r storybook-static/. dist/storybook/
+      - name: Checkout pinned v0.5.2 sources
+        uses: actions/checkout@v4
+        with:
+          ref: af98df7049683b05d8e05192a70c12b98e3ee38c
+          path: archive-v05
+      - name: Build historical v0.5
+        working-directory: archive-v05/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve Component Library v0.5 demo
+        run: |
+          mkdir -p dist/v0.5
+          cp -r ../archive-v05/react/dist/. dist/v0.5/
       - name: Checkout pinned v0.4.1 sources
         uses: actions/checkout@v4
         with:

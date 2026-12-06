@@ -1,4 +1,4 @@
-export const pages = ['Dashboard', 'Analytics', 'Projects', 'Messages', 'Playground', 'Settings'] as const;
+export const pages = ['Dashboard', 'Analytics', 'Projects', 'Messages', 'Playground', 'Builder', 'Settings'] as const;
 export type Page = typeof pages[number];
 export type Theme = 'light' | 'night';
 export type ProjectFilter = 'All projects' | 'Nexora redesign' | 'Mobile app' | 'Marketing campaign';

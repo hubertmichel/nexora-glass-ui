@@ -9,3 +9,7 @@ export type { Page, ProjectFilter, Theme } from '../model';
 export { GlassInput, GlassDropdown, GlassTabs, type GlassInputProps, type GlassDropdownProps, type GlassTab, type GlassTabsProps } from '../components/Controls';
 export { GlassModal, GlassDialog, GlassToast, GlassCommandPalette, type GlassModalProps, type GlassDialogProps, type GlassToastProps, type GlassCommandPaletteProps } from '../components/Overlays';
 export { type Toast, type Command, filterCommands, addToast, removeToast } from './interaction';
+
+export { GlassDashboard } from '../components/GlassDashboard';
+export { GlassWidget, GlassSplitView, GlassNavigation, GlassChart, type GlassWidgetProps, type GlassSplitViewProps, type GlassChartProps, type NavigationGroup } from '../components/AdvancedLayouts';
+export { templates, templateIds, defaultLayout, normalizeLayout, moveWidget, resizeWidget, clampSplit, readLayout, saveLayout, storageKey, type DashboardLayout, type DashboardTemplate, type WidgetLayout, type WidgetSize, type WidgetDefinition } from './dashboard';
