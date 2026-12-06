@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: react
@@ -32,6 +32,10 @@ jobs:
         run: npm run build
       - name: Build Storybook
         run: npm run build-storybook
+      - name: Install Chromium for browser regression
+        run: npx playwright install --with-deps chromium
+      - name: Browser theme regression tests
+        run: npm run test:browser
       - name: Include Storybook catalog
         run: |
           mkdir -p dist/storybook

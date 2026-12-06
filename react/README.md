@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.4.0
+# Nexora Glass UI — v0.4.1
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -43,3 +43,6 @@ npm run storybook
 npm run build-storybook
 ```
 Open http://localhost:6006 locally. CI compiles both application and catalog; browser rendering, keyboard navigation and a11y panel results need manual verification. Historical builds use npm install until versioned lockfiles are available.
+
+## Theme regression fixes (v0.4.1)
+The Storybook toolbar and Sidebar share one global theme. Nearest light/night tokens define primary-button foreground, mobile sidebar surface and positive trend colors; the switch appearance follows its ARIA state. The interactive collapsed story replaces the former fixed night story so both theme controls remain usable. Run `npm run build-storybook`, `npx playwright install chromium`, then `npm run test:browser` to validate the four Sidebar stories and nested theme contrast/surface in Chromium. CI also checks normal-text contrast mathematically. Safari and real-device visual review remain manual.
