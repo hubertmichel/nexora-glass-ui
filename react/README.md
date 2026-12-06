@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.5.0
+# Nexora Glass UI — v0.5.1
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -59,3 +59,6 @@ GlassInput preserves caller aria-invalid and merges/deduplicates external aria-d
 
 ## CI and release integration
 The build runner is pinned to Ubuntu 24.04 LTS for Playwright 1.56.1. CI executes 20 unit tests and 9 Chromium browser regression tests. Historical v0.4.1 and original v0.4 demos are preserved separately. The latest Storybook is at /storybook/. Safari and physical-device validation remain manual; dependency lockfiles remain a follow-up.
+
+## Patch v0.5.1 (Copilot PR #6)
+GlassToast keeps a polite, initially empty live region mounted separately from the visible viewport stack. New or updated success/info messages update the live region, errors retain role=alert, and dismissals do not announce surviving messages again. The Playground exports a complete TSX component intended for the src directory, with a CSSProperties type import and cast for the custom blur property. Unit tests compile a generated snippet with the project's TypeScript configuration; browser regression tests verify the live-region DOM lifecycle, not actual screen-reader speech. Manual screen-reader validation remains recommended.

@@ -26,3 +26,10 @@ function LongCommands(){
 }
 export const LongCommandList:Story={render:()=> <LongCommands/>};
 export const NestedPlayground:Story={render:()=> <div className="night" style={{background:'var(--bg)',color:'var(--ink)',padding:16}}><Playground/></div>};
+
+function AnnouncementDemo(){
+ const [items,setItems]=useState<Toast[]>([]);
+ const add=(tone:Toast['tone'])=>setItems(current=>[...current,{id:String(current.length+1),title:tone==='error'?'Connection failed':tone==='success'?'Saved':'Workspace ready',description:tone==='success'?'Changes stored.':undefined,tone}]);
+ return <><GlassButton onClick={()=>add('success')}>Send success</GlassButton><GlassButton onClick={()=>add('info')}>Send info</GlassButton><GlassButton onClick={()=>add('error')}>Send error</GlassButton><GlassButton onClick={()=>setItems([])}>Clear notifications</GlassButton><GlassToast items={items} onDismiss={id=>setItems(current=>current.filter(t=>t.id!==id))}/></>;
+}
+export const PersistentAnnouncements:Story={render:()=> <AnnouncementDemo/>};

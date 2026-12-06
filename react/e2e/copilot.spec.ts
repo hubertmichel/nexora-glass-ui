@@ -20,7 +20,8 @@ test('toast remains at viewport bottom while page scrolls and tracks nearest the
  await page.getByRole('button',{name:'Send toast'}).click();
  const stack=page.locator('body > .glass-toast-stack');
  await expect(stack).toHaveClass(/\bnight\b/);
- await expect(stack.getByRole('status')).toContainText('Viewport notification');
+ await expect(stack.locator('.glass-toast')).toContainText('Viewport notification');
+ await expect(page.getByRole('status')).toHaveText('Viewport notification');
  await expect(stack).toHaveCSS('color','rgb(240, 243, 255)');
  const before=await stack.boundingBox();
  expect(before).not.toBeNull();
@@ -32,7 +33,8 @@ test('toast remains at viewport bottom while page scrolls and tracks nearest the
  await expect(stack).toHaveClass(/\blight\b/);
  await expect(stack).toHaveCSS('color','rgb(32, 50, 84)');
  await stack.getByRole('button',{name:'Dismiss Viewport notification'}).click();
- await expect(stack.getByRole('status')).toHaveCount(0);
+ await expect(stack.locator('.glass-toast')).toHaveCount(0);
+ await expect(page.getByRole('status')).toHaveText('');
 });
 test('long command list scrolls active row without stealing focus',async({page})=>{
  await page.goto(story('long-command-list'));
@@ -65,4 +67,42 @@ test('light Playground preview inside night scope uses local foreground and tren
  await expect(primary).toHaveCSS('color','rgb(24, 35, 72)');
  await expect(primary).toHaveCSS('background-color','rgb(181, 191, 255)');
  await expect(preview.locator('.stat em').first()).toHaveCSS('color','rgb(113, 223, 189)');
+});
+
+test('success and info update the same pre-mounted polite live region; errors remain alerts',async({page})=>{
+ await page.goto(story('persistent-announcements'));
+ const status=page.locator('.glass-toast-announcement');
+ await expect(status).toHaveAttribute('role','status');
+ await expect(status).toHaveAttribute('aria-live','polite');
+ await expect(status).toHaveAttribute('aria-atomic','true');
+ await expect(status).toHaveText('');
+ await status.evaluate(el=>el.setAttribute('data-persistent-test','original'));
+ await page.getByRole('button',{name:'Send success'}).click();
+ await expect(status).toHaveText('Saved. Changes stored.');
+ await expect(status).toHaveAttribute('data-persistent-test','original');
+ await page.getByRole('button',{name:'Send info'}).click();
+ await expect(status).toHaveText('Workspace ready');
+ await page.getByRole('button',{name:'Send error'}).click();
+ await expect(page.getByRole('alert')).toHaveText('Connection failed');
+ await expect(status).toHaveText('Workspace ready');
+ await page.getByRole('button',{name:'Dismiss Saved'}).click();
+ await expect(status).toHaveText('Workspace ready');
+ await page.getByRole('button',{name:'Clear notifications'}).click();
+ await expect(status).toHaveText('');
+ await expect(status).toHaveAttribute('data-persistent-test','original');
+});
+test('Playground exports and copies a typed TSX module',async({page,context})=>{
+ await context.grantPermissions(['clipboard-read','clipboard-write']);
+ await page.goto(story('nested-playground'));
+ await page.getByLabel('Workspace title').fill('Typed workspace');
+ await page.getByLabel('Card material').selectOption('elevated');
+ await page.getByRole('tab',{name:'JSX'}).click();
+ const code=page.locator('.playground-code');
+ await expect(code).toContainText('import type { CSSProperties } from "react";');
+ await expect(code).toContainText('as CSSProperties');
+ await expect(code).toContainText('variant="elevated"');
+ await expect(code).toContainText('Typed workspace');
+ const expected=await code.textContent();
+ await page.getByRole('button',{name:'Copy JSX'}).click();
+ await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
 });
