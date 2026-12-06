@@ -74,3 +74,6 @@ Open Themes in the sidebar or Design/ThemeBuilder in Storybook. Four presets (Li
 
 ## Dashboard accessibility patch (v0.6.1, Copilot PR #9)
 Chart period buttons expose the same visible label in their accessible name (for example Period 4: 22). Widget resize buttons expose the actual action, Wide or Compact, followed by the widget title; they are action buttons rather than toggles with changing labels. The persistent dashboard status region replaces a sequence-keyed child for each action, including repeated identical announcements. Two Chromium regressions verify visible/accessibility labels and repeated live-region DOM updates. Actual speech-input and screen-reader output still require manual validation.
+
+### Theme Builder regression fixes
+The JSON import textarea uses an explicit stable label and error description; validation rejects non-string modes without coercion. Exported CSS applies background and ink to the custom wrapper itself. Browser regressions check invalid-to-valid import and computed styles of an exported nested theme.
