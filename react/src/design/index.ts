@@ -13,3 +13,6 @@ export { type Toast, type Command, filterCommands, addToast, removeToast } from 
 export { GlassDashboard } from '../components/GlassDashboard';
 export { GlassWidget, GlassSplitView, GlassNavigation, GlassChart, type GlassWidgetProps, type GlassSplitViewProps, type GlassChartProps, type NavigationGroup } from '../components/AdvancedLayouts';
 export { templates, templateIds, defaultLayout, normalizeLayout, moveWidget, resizeWidget, clampSplit, readLayout, saveLayout, storageKey, type DashboardLayout, type DashboardTemplate, type WidgetLayout, type WidgetSize, type WidgetDefinition } from './dashboard';
+
+export { ThemeBuilder } from '../components/ThemeBuilder';
+export { themePresets, themeStorageKey, normalizeTheme, themeVariables, themeContrast, contrastRatio, bestButtonInk, exportThemeCss, exportThemeJson, importThemeJson, readThemeDraft, saveThemeDraft, type ThemeDraft, type ThemePreset } from './themeBuilder';
