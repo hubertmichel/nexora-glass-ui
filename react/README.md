@@ -87,4 +87,7 @@ The JSON import textarea uses an explicit stable label and error description; va
 - Bundle budget (gzip, application before historical archives): initial HTML-referenced JS 150 KiB, total emitted JS 260 KiB, total CSS 45 KiB. Run npm run build then npm run test:budget. The initial measure includes HTML modulepreloads, not every possible runtime network request.
 - Opt-in local diagnostics: append ?metrics=1 and listen for nexora:vital CustomEvents (LCP, CLS, INP via web-vitals). No network telemetry. Chromium lab report records available measurements; short sessions may not emit every metric. Lab values are not field p75 or an INP performance guarantee.
 - Run npm run build and npm run build-storybook before npm run test:browser. CI uploads quality-reports (bundle budget and Playwright JSON with axe and lab vitals attachments) even when a check fails. Real assistive technology, Safari, physical devices, translucent contrast and performance on representative hardware remain manual checks.
-- Expected suite: 44 unit tests and 31 Chromium tests. Previous v0.7 is retained at /v0.7/.
+- Expected suite: 44 unit tests and 33 Chromium tests. Previous v0.7 is retained at /v0.7/.
+
+### Copilot review fixes (PR #12)
+Each mounted page has an isolated error boundary. A failed lazy chunk leaves navigation and other views usable; the error view offers an explicit full-workspace reload, with an unsaved-changes warning, because React.lazy caches failed imports. Forced-colors active navigation uses matching system Highlight and HighlightText colors, including the Projects toggle. Two new browser regressions simulate a failed module request with subsequent recovery, and compare the active navigation colors against computed system colors.
