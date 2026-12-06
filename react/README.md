@@ -50,3 +50,6 @@ Open http://localhost:6006 locally. CI compiles both application and catalog; br
 - Ctrl/⌘+K opens commands when Playground is active. The generated JSX is a starting snippet, not a complete application.
 - Test keyboard focus restoration, native dialogs, command search, tabs, clipboard, mobile, contrast and reduced motion in a browser. Unit tests cover pure command search and toast queue, not UI behavior.
 - v0.5 is a stacked PR targeting release/v0.4.0 until that PR is merged; retarget to main after v0.4 merges. Do not delete the base branch before retargeting.
+
+## Theme regression fixes (v0.4.1)
+The Storybook toolbar and Sidebar share one global theme. Nearest light/night tokens define primary-button foreground, mobile sidebar surface and positive trend colors; the switch appearance follows its ARIA state. The interactive collapsed story replaces the former fixed night story so both theme controls remain usable. Run `npm run build-storybook`, `npx playwright install chromium`, then `npm run test:browser` to validate the four Sidebar stories and nested theme contrast/surface in Chromium. CI also checks normal-text contrast mathematically. Safari and real-device visual review remain manual.
