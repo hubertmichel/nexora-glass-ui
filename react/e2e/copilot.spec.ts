@@ -106,3 +106,31 @@ test('Playground exports and copies a typed TSX module',async({page,context})=>{
  await page.getByRole('button',{name:'Copy JSX'}).click();
  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
 });
+
+// Copilot PR #7: a dismissal must never cause a later toast ID to be reused.
+test('repeated info notifications after dismissal receive distinct IDs and reannounce',async({page})=>{
+ const duplicateKeyWarnings:string[]=[];
+ page.on('console',message=>{if(/same key|duplicate key/i.test(message.text()))duplicateKeyWarnings.push(message.text());});
+ await page.goto(story('persistent-announcements'));
+ const status=page.locator('.glass-toast-announcement');
+ const stack=page.locator('.glass-toast-stack');
+ const infoDismiss=stack.getByRole('button',{name:'Dismiss Workspace ready'});
+ await expect(status).toHaveText('');
+ await page.getByRole('button',{name:'Send success'}).click();
+ await page.getByRole('button',{name:'Send info'}).click();
+ await expect(status).toHaveText('Workspace ready');
+ await expect(infoDismiss).toHaveCount(1);
+ await status.locator('span').evaluate(el=>el.setAttribute('data-old-announcement','true'));
+ await page.getByRole('button',{name:'Dismiss Saved'}).click();
+ await expect(status.locator('[data-old-announcement]')).toHaveCount(1);
+ await page.getByRole('button',{name:'Send info'}).click();
+ await expect(infoDismiss).toHaveCount(2);
+ await expect(status).toHaveText('Workspace ready');
+ await expect(status.locator('[data-old-announcement]')).toHaveCount(0);
+ await infoDismiss.first().click();
+ await expect(infoDismiss).toHaveCount(1);
+ await infoDismiss.first().click();
+ await expect(infoDismiss).toHaveCount(0);
+ await expect(status).toHaveText('');
+ expect(duplicateKeyWarnings).toEqual([]);
+});
