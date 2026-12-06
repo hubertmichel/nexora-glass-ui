@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname, basename, join } from 'node:path';
 const here=dirname(fileURLToPath(import.meta.url));
@@ -19,6 +19,7 @@ await cp(join(root,'templates',template),target,{recursive:true});
 const manifest=JSON.parse(await readFile(join(target,'package.json'),'utf8'));
 manifest.name=basename(target).toLowerCase().replace(/[^a-z0-9._-]/g,'-')||'nexora-app';
 manifest.dependencies['nexora-glass-ui']='file:./nexora-glass-ui.tgz';
-await cp(tarball,join(target,'nexora-glass-ui.tgz'));
+// copyFile follows a source symlink and writes independent archive bytes.
+await copyFile(tarball,join(target,'nexora-glass-ui.tgz'));
 await writeFile(join(target,'package.json'),JSON.stringify(manifest,null,2)+'\n');
 console.log('Created '+template+' project at '+target+'. Run npm install, then npm run dev. No installation was executed automatically.');

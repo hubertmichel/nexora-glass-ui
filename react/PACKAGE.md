@@ -36,10 +36,10 @@ npm install
 npm run dev
 ```
 
-Use --template next for Next.js App Router. The CLI copies the tarball into the generated project, refuses a nonempty destination, and does not install dependencies automatically. Next imports global CSS in app/layout.tsx, and interactive handlers belong in client components. The library emits "use client" boundaries. SSR support is limited to render-safe components; browser-dependent effects run after hydration.
+Use --template next for Next.js App Router. The CLI copies the tarball bytes into the generated project, including when the source is a symbolic link, refuses a nonempty destination, and does not install dependencies automatically. Next imports global CSS in app/layout.tsx, and interactive handlers belong in client components. The library emits "use client" boundaries. SSR support is limited to render-safe components; browser-dependent effects run after hydration.
 
 ## Verification
 
-Run npm run build:package and npm run test:package. The latter packs the actual artifact, verifies its files, scaffolds independent Vite and Next.js projects in a temporary directory, installs the tarball, compiles both and verifies Node ESM imports and server rendering. CI stores the tarball and quality reports. The existing source-based Playground snippet remains intended for the monorepo; use the imports above in external applications.
+Run npm run build:package and npm run test:package. The latter packs the actual artifact, verifies its files, scaffolds independent Vite and Next.js projects in a temporary directory, installs the tarball, compiles both, typechecks the installed declarations with NodeNext and Node16 (skipLibCheck disabled), verifies symlink-safe scaffolding and relocation, and verifies Node ESM imports and server rendering. CI stores the tarball and quality reports. The existing source-based Playground snippet remains intended for the monorepo; use the imports above in external applications.
 
 No npm registry publication, CommonJS support or license selection is included in this preview.

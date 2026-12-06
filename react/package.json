@@ -16,7 +16,7 @@
     "build-storybook": "storybook build --output-dir storybook-static",
     "test:browser": "playwright test",
     "test:budget": "node scripts/bundle-budget.mjs",
-    "build:package": "vite build --config vite.library.config.ts && tsc -p tsconfig.library.json && node scripts/prepare-package.mjs",
+    "build:package": "vite build --config vite.library.config.ts && tsc -p tsconfig.library.json && node scripts/fix-declarations.mjs && node scripts/prepare-package.mjs",
     "test:package": "node scripts/test-package.mjs"
   },
   "dependencies": {

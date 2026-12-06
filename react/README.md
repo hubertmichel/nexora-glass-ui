@@ -94,3 +94,6 @@ Each mounted page has an isolated error boundary. A failed lazy chunk leaves nav
 
 ## Packaging & Developer Experience (v0.9)
 The separate library build emits ESM modules, React peer dependencies, CSS and TypeScript declarations in package-dist. The actual tarball is tested in independent Vite and Next.js projects. CLI scaffolds from a local tarball, with no overwrite or automatic installation. See PACKAGE.md for full installation and integration details. The package is private, not published to npm. CSS retains global demo styles; isolating them for arbitrary host applications and choosing a license/registry identity remain release decisions. CI archives the tarball and smoke report and preserves /v0.8/.
+
+### Copilot review fixes (PR #13)
+The CLI copies actual tarball bytes even if --package is a symlink. The integration test deletes the source archive and link, relocates the generated Vite project, then installs and builds it. A TypeScript-AST declaration postprocessor qualifies all relative declaration imports/exports with .js (including import types), validates resolution, and removes the extracted CSS side-effect reference from the declaration entry. The installed tarball is typechecked with NodeNext and Node16, strict mode and skipLibCheck disabled, in addition to the existing Bundler and Next.js checks.
