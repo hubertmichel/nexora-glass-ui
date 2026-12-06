@@ -1,7 +1,7 @@
 name: Nexora Pages
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'release/v0.4.0']
   push:
     branches: [main]
     paths:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: react
@@ -32,10 +32,28 @@ jobs:
         run: npm run build
       - name: Build Storybook
         run: npm run build-storybook
+      - name: Install Chromium for browser regression
+        run: npx playwright install --with-deps chromium
+      - name: Browser theme regression tests
+        run: npm run test:browser
       - name: Include Storybook catalog
         run: |
           mkdir -p dist/storybook
           cp -r storybook-static/. dist/storybook/
+      - name: Checkout pinned v0.4 sources
+        uses: actions/checkout@v4
+        with:
+          ref: d4a4709bfdcbdd1ba03d006d5fa70413017ca820
+          path: archive-v04
+      - name: Build historical v0.4
+        working-directory: archive-v04/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve Design System v0.4 demo
+        run: |
+          mkdir -p dist/v0.4
+          cp -r ../archive-v04/react/dist/. dist/v0.4/
       - name: Checkout pinned v0.3 sources
         uses: actions/checkout@v4
         with:

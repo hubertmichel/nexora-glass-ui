@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.4.0
+# Nexora Glass UI — v0.5.0
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -19,7 +19,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.4 at the site root, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.5 at the site root, pinned v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -43,3 +43,16 @@ npm run storybook
 npm run build-storybook
 ```
 Open http://localhost:6006 locally. CI compiles both application and catalog; browser rendering, keyboard navigation and a11y panel results need manual verification. Historical builds use npm install until versioned lockfiles are available.
+
+## Component Library & Playground (v0.5)
+- GlassInput (label, hint, error), GlassDropdown (native select), GlassTabs (arrow keys, Home/End), GlassModal (native dialog), GlassDialog (confirmation), GlassToast (dismissible notifications), GlassCommandPalette (search and keyboard shortcuts).
+- Playground in workspace navigation and Storybook: live title, glass variant, blur and scoped theme, JSX preview and copy, demo overlays.
+- Ctrl/⌘+K opens commands when Playground is active. The generated JSX is a starting snippet, not a complete application.
+- Test keyboard focus restoration, native dialogs, command search, tabs, clipboard, mobile, contrast and reduced motion in a browser. Unit tests cover pure command search and toast queue, not UI behavior.
+- v0.5 is a stacked PR targeting release/v0.4.0 until that PR is merged; retarget to main after v0.4 merges. Do not delete the base branch before retargeting.
+
+## Theme regression fixes (v0.4.1)
+The Storybook toolbar and Sidebar share one global theme. Nearest light/night tokens define primary-button foreground, mobile sidebar surface and positive trend colors; the switch appearance follows its ARIA state. The interactive collapsed story replaces the former fixed night story so both theme controls remain usable. Run `npm run build-storybook`, `npx playwright install chromium`, then `npm run test:browser` to validate the four Sidebar stories and nested theme contrast/surface in Chromium. CI also checks normal-text contrast mathematically. Safari and real-device visual review remain manual.
+
+## Copilot review fixes (v0.5)
+GlassInput preserves caller aria-invalid and merges/deduplicates external aria-describedby IDs with its local hint/error ID. GlassToast portals to document.body, outside transformed and scrollable page sections; it inherits the nearest light/night scope (including live class changes) or accepts an explicit theme. Command palette scrolls the active result within its own list without stealing search focus. Browser regression tests cover these behaviors and the nested Playground palette.
