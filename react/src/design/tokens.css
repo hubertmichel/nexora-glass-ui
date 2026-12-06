@@ -13,6 +13,7 @@
   --toast-bg: linear-gradient(145deg,#e8eeff,#d3dcf4);
   --selected: #ffffff80;
   --glass: rgba(255,255,255,.34);
+  --glass-fallback: #e1eaff;
   --edge: #ffffff99;
   --bg: linear-gradient(140deg,#a4c9f3,#c5c6f4 45%,#93a9e3);
   --glass-rim: rgba(255,255,255,.82);
@@ -49,6 +50,7 @@
   --ink: #f0f3ff;
   --muted: #b3bfdd;
   --glass: #1b264d88;
+  --glass-fallback: #1b264d;
   --edge: #b9ccff29;
   --accent: #b5bfff;
   --button-on-accent: #182348;
