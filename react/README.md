@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.3.0
+# Nexora Glass UI — v0.4.0
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -19,7 +19,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-The default branch's existing Pages source publishes v0.1. After PR review, merge, select Settings → Pages → Source → GitHub Actions and manually run the Nexora Pages workflow on main. The workflow builds v0.3 at the site root, the pinned v0.2 at /v0.2/, and the static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.4 at the site root, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -30,3 +30,16 @@ Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, op
 - `useReducedMotion`: live reduced-motion preference. The indicator snaps to its destination and pointer tracking is disabled when requested.
 - CSS layered translucency, specular rim, ambient shadow, responsive fallbacks and press/hover transitions. Inspired by Liquid Glass, not an optical refraction simulator.
 - Test rapid selection changes, accordion folding during animation, keyboard navigation, resizing, touch and reduced motion in Safari/Chromium. Ten unit tests cover reducer and spring math, not browser rendering.
+
+## Design System (v0.4)
+- `src/design/tokens.css`: semantic light/night colors, typography, spacing, radii, glass material and motion timings. Import the application stylesheet to use the components.
+- `src/design/motion.ts`: glide (default), gentle and snappy spring presets. The alternate presets are available for consumers; the default UI uses glide.
+- `src/design/index.ts`: typed source-level export surface; not yet published on npm.
+- GlassButton: default, primary and ghost; sm/md/lg; disabled.
+- GlassCard: default, subtle and elevated.
+- Storybook 9: controls, autodocs, accessibility panel, light/night toolbar, interactive sidebar and visual token catalog.
+```sh
+npm run storybook
+npm run build-storybook
+```
+Open http://localhost:6006 locally. CI compiles both application and catalog; browser rendering, keyboard navigation and a11y panel results need manual verification. Historical builds use npm install until versioned lockfiles are available.
