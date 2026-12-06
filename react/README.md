@@ -53,3 +53,6 @@ Open http://localhost:6006 locally. CI compiles both application and catalog; br
 
 ## Theme regression fixes (v0.4.1)
 The Storybook toolbar and Sidebar share one global theme. Nearest light/night tokens define primary-button foreground, mobile sidebar surface and positive trend colors; the switch appearance follows its ARIA state. The interactive collapsed story replaces the former fixed night story so both theme controls remain usable. Run `npm run build-storybook`, `npx playwright install chromium`, then `npm run test:browser` to validate the four Sidebar stories and nested theme contrast/surface in Chromium. CI also checks normal-text contrast mathematically. Safari and real-device visual review remain manual.
+
+## Copilot review fixes (v0.5)
+GlassInput preserves caller aria-invalid and merges/deduplicates external aria-describedby IDs with its local hint/error ID. GlassToast portals to document.body, outside transformed and scrollable page sections; it inherits the nearest light/night scope (including live class changes) or accepts an explicit theme. Command palette scrolls the active result within its own list without stealing search focus. Browser regression tests cover these behaviors and the nested Playground palette.
