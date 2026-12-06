@@ -25,7 +25,7 @@ export function GlassCommandPalette({open,onClose,commands,onSelect}:GlassComman
  const [query,setQuery]=useState(''),[active,setActive]=useState(0);
  const results=filterCommands(commands,query),selected=results[Math.min(active,Math.max(0,results.length-1))];
  useEffect(()=>{if(!open){setQuery('');setActive(0);}},[open]);
- function choose(id:string){onSelect(id);onClose();}
+ function choose(id:string){onClose();onSelect(id);}
  function submit(e:FormEvent){e.preventDefault();if(selected)choose(selected.id);}
  return <GlassModal open={open} onClose={onClose} title="Command palette"><form onSubmit={submit}><GlassInput label="Search commands" value={query} onChange={e=>{setQuery(e.target.value);setActive(0);}} onKeyDown={e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const delta=e.key==='ArrowDown'?1:-1;setActive(i=>(i+delta+results.length)%Math.max(1,results.length));}}} placeholder="Type a command…" autoFocus autoComplete="off"/><p className="command-hint" aria-live="polite">{results.length} commands · ↑ ↓ and Enter</p><div className="glass-command-list">{results.map(c=><button type="button" className={'glass-command '+(selected?.id===c.id?'command-active':'')} key={c.id} onClick={()=>choose(c.id)}>{c.label}{c.hint&&<small>{c.hint}</small>}</button>)}{!results.length&&<p>No matching commands.</p>}</div></form></GlassModal>;
 }
