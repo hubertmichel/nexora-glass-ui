@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useRef, type ReactNode } from 'r
 const ThemeBuilder=lazy(()=>import('./components/ThemeBuilder').then(m=>({default:m.ThemeBuilder})));
 const GlassDashboard=lazy(()=>import('./components/GlassDashboard').then(m=>({default:m.GlassDashboard})));
 const Playground=lazy(()=>import('./components/Playground').then(m=>({default:m.Playground})));
+import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard, Analytics, Projects, Messages, Settings } from './components/Views';
 import { initialState, pages, reducer, unreadCount, type Page } from './model';
@@ -24,6 +25,6 @@ export default function App() {
  <a className="skip-link" href="#workspace-main" onClick={e=>{e.preventDefault();mainRef.current?.focus();}}>Skip to content</a>
  <Sidebar effects={effects} collapsed={state.collapsed} projectsOpen={state.projectsOpen} active={state.page} filter={state.filter} unread={unreadCount(state)} theme={theme} toggleRef={toggleRef} onToggle={()=>dispatch({type:'toggle-sidebar'})} onToggleProjects={()=>dispatch({type:'toggle-projects'})} onNavigate={page=>dispatch({type:'navigate',page,mobile:mobile()})} onProject={filter=>dispatch({type:'select-project',filter,mobile:mobile()})} onTheme={toggleTheme}/>
  <main id="workspace-main" ref={mainRef} tabIndex={-1}><header><span>Workspace / <b>{state.page}</b></span><span className="online flex items-center gap-2"><i className="size-2 rounded-full bg-emerald-500"/> All systems online</span></header>
- <div className="viewport">{pages.map(page=><section key={page} ref={state.page===page?activeRef:undefined} aria-label={page} tabIndex={-1} className={'page '+(state.page===page?'show':state.previous===page?'exit':'')} aria-hidden={state.page!==page} inert={state.page!==page}>{state.visited.includes(page)&&<Suspense fallback={<p role="status" className="muted">Loading {page}…</p>}>{content[page]}</Suspense>}</section>)}</div>
+ <div className="viewport">{pages.map(page=><section key={page} ref={state.page===page?activeRef:undefined} aria-label={page} tabIndex={-1} className={'page '+(state.page===page?'show':state.previous===page?'exit':'')} aria-hidden={state.page!==page} inert={state.page!==page}>{state.visited.includes(page)&&<PageErrorBoundary page={page}><Suspense fallback={<p role="status" className="muted">Loading {page}…</p>}>{content[page]}</Suspense></PageErrorBoundary>}</section>)}</div>
  </main></div>;
 }
