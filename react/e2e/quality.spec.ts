@@ -101,3 +101,39 @@ test('opt-in Core Web Vitals diagnostics report locally in Chromium',async({page
  const latest=Object.fromEntries(['LCP','CLS','INP'].map(name=>[name,metrics.filter(m=>m.name===name).at(-1)??null]));
  await testInfo.attach('lab-web-vitals',{body:JSON.stringify({environment:'Chromium lab; not field data',latest,missing:'null means not emitted during this short session'},null,2),contentType:'application/json'});
 });
+
+test('failed lazy view is isolated and reload recovers when connectivity returns',async({page})=>{
+ const chunk=/\/assets\/ThemeBuilder-[^/]+\.js(?:\?.*)?$/;
+ await page.route(chunk,route=>route.abort('failed'));
+ await page.goto(app);
+ const nav=page.getByRole('navigation',{name:'Workspace',exact:true});
+ await nav.getByRole('button',{name:'Themes',exact:true}).click();
+ const theme=page.getByRole('region',{name:'Themes',exact:true});
+ await expect(theme.getByRole('alert')).toContainText('Other workspace pages remain available');
+ await expect(theme.getByRole('button',{name:'Reload workspace'})).toBeVisible();
+ await nav.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Good morning, Emma.'})).toBeVisible();
+ await nav.getByRole('button',{name:'Themes',exact:true}).click();
+ await page.unroute(chunk);
+ await Promise.all([page.waitForNavigation(),theme.getByRole('button',{name:'Reload workspace'}).click()]);
+ await expect(page.getByRole('heading',{name:'Good morning, Emma.'})).toBeVisible();
+ await nav.getByRole('button',{name:'Themes',exact:true}).click();
+ await expect(theme.getByRole('heading',{name:'Theme builder'})).toBeVisible();
+});
+test('forced colors active navigation keeps the system highlight foreground and background together',async({page})=>{
+ await page.emulateMedia({forcedColors:'active'});
+ await page.goto(app);
+ const nav=page.getByRole('navigation',{name:'Workspace',exact:true});
+ const colors=await page.evaluate(()=>{
+  const probe=document.createElement('span');probe.style.cssText='forced-color-adjust:none;background:Highlight;color:HighlightText';document.body.append(probe);
+  const css=getComputedStyle(probe),result={background:css.backgroundColor,color:css.color};probe.remove();return result;
+ });
+ const dashboard=nav.getByRole('button',{name:'Dashboard',exact:true});
+ await expect(dashboard).toHaveCSS('background-color',colors.background);
+ await expect(dashboard).toHaveCSS('color',colors.color);
+ await nav.getByRole('button',{name:'All projects',exact:true}).click();
+ const projects=nav.getByRole('button',{name:'Toggle projects'});
+ await expect(projects).toHaveClass(/active/);
+ await expect(projects).toHaveCSS('background-color',colors.background);
+ await expect(projects).toHaveCSS('color',colors.color);
+});
