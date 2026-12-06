@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, type ReactNode } from 'react';
+import { GlassDashboard } from './components/GlassDashboard';
 import { Playground } from './components/Playground';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard, Analytics, Projects, Messages, Settings } from './components/Views';
@@ -13,7 +14,7 @@ export default function App() {
    const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&!state.collapsed){dispatch({type:'collapse'});toggleRef.current?.focus();}};
    window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
  },[state.collapsed]);
- const content:Record<Page,ReactNode>={Dashboard:<Dashboard/>,Analytics:<Analytics/>,Projects:<Projects filter={state.filter}/>,Messages:<Messages read={state.read} selected={state.selectedMessage} onRead={id=>dispatch({type:'read-message',id})}/>,Playground:<Playground enabled={state.page==='Playground'}/>,Settings:<Settings theme={theme} onTheme={toggleTheme}/>};
+ const content:Record<Page,ReactNode>={Dashboard:<Dashboard/>,Analytics:<Analytics/>,Projects:<Projects filter={state.filter}/>,Messages:<Messages read={state.read} selected={state.selectedMessage} onRead={id=>dispatch({type:'read-message',id})}/>,Playground:<Playground enabled={state.page==='Playground'}/>,Builder:<GlassDashboard/>,Settings:<Settings theme={theme} onTheme={toggleTheme}/>};
  return <div className="shell">
  <Sidebar collapsed={state.collapsed} projectsOpen={state.projectsOpen} active={state.page} filter={state.filter} unread={unreadCount(state)} theme={theme} toggleRef={toggleRef} onToggle={()=>dispatch({type:'toggle-sidebar'})} onToggleProjects={()=>dispatch({type:'toggle-projects'})} onNavigate={page=>dispatch({type:'navigate',page,mobile:mobile()})} onProject={filter=>dispatch({type:'select-project',filter,mobile:mobile()})} onTheme={toggleTheme}/>
  <main><header><span>Workspace / <b>{state.page}</b></span><span className="online flex items-center gap-2"><i className="size-2 rounded-full bg-emerald-500"/> All systems online</span></header>
