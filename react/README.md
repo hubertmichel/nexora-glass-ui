@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.5.2
+# Nexora Glass UI — v0.6.0
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -19,7 +19,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.5 at the site root, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.6 at the site root, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -65,3 +65,6 @@ GlassToast keeps a polite, initially empty live region mounted separately from t
 
 ## Patch v0.5.2 (Copilot PR #7)
 The persistent-announcements Storybook fixture uses a monotonic ref counter instead of deriving IDs from the current queue length. Dismissal and clearing no longer reuse IDs. The new Playwright regression reproduces success → info → dismiss success → info, checks that the repeated announcement updates the live-region content and that the two info notifications can be dismissed independently. No production GlassToast API change is needed; Playground already uses an independent counter. The test verifies DOM behavior, not spoken output.
+
+## Advanced Layouts & Dashboards (v0.6)
+Open Builder in the workspace navigation, or Layouts/DashboardBuilder in Storybook. Four fictional templates cover SaaS, Analytics, Cloud Operations and AI Agents. GlassWidget supports desktop native drag-and-drop ordering, accessible move buttons and compact/wide sizes. On narrow screens widgets stack vertically; move buttons work on touch. GlassSplitView provides a pointer and keyboard-adjustable desktop divider (45–80%); small screens stack panels. GlassNavigation provides collapsible nested template groups. GlassChart offers interactive period selection with accessible text. The current template, order, size and divider are saved locally under nexora-dashboard-v1; switching templates resets the layout to that template's defaults. Invalid or unavailable storage falls back safely; no backend or live metrics. The latest stable v0.5.2 is archived at /v0.5/. Tests cover pure layout logic and browser interactions; manual Safari and actual assistive-technology testing remain necessary.
