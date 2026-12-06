@@ -67,7 +67,7 @@ h1,h2,.brand strong,.stat strong{font-weight:var(--weight-heading)}
 .glass-toast-stack{position:fixed;color:var(--ink);font-family:var(--font-ui);right:var(--space-4);bottom:max(var(--space-4),env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;z-index:20;display:grid;gap:8px;pointer-events:none}
 .glass-toast{pointer-events:auto;background:var(--toast-bg);padding:12px;border-radius:var(--radius-md);display:flex;justify-content:space-between;align-items:center;gap:12px;animation:glass-modal-in var(--duration-fast) var(--ease) both;border-inline-start:4px solid var(--accent)}
 .glass-toast[data-tone=success]{border-inline-start-color:#128366}.glass-toast[data-tone=error]{border-inline-start-color:#c03c64}
-.glass-command-list{display:grid;gap:4px;max-height:260px;overflow:auto}
+.glass-command-list{position:relative;display:grid;gap:4px;max-height:260px;overflow:auto}
 .glass-command{text-align:left;padding:10px;border-radius:var(--radius-sm);min-height:44px}
 .glass-command.command-active,.glass-command:hover{background:var(--selected);color:var(--accent)}
 .command-hint{font-size:var(--font-small);color:var(--muted);margin:8px 0}
