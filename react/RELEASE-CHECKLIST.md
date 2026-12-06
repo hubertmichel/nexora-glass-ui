@@ -6,7 +6,7 @@
 - ESM library build, extracted scoped stylesheet, declaration rewriting.
 - Public runtime export contract: root and three subpaths, reference identity.
 - Pack tarball, CLI relocation, Vite and Next.js consumer builds, NodeNext/Node16 typechecks, SSR.
-- Installed consumer browser checks for scoped CSS, host styles and toast portal.
+- Installed consumer browser checks for scoped CSS, host styles, toast portal and exported custom night theme cascade.
 
 ## Before public 1.0.0
 - Review final CI reports, browser screenshots and unresolved review threads.

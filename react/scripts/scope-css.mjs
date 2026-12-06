@@ -4,7 +4,8 @@ const scope=':where(.nexora-scope)';
 const tokens=postcss.parse(await readFile('src/design/tokens.css','utf8'));
 tokens.walkRules(rule=>{
  if(rule.selector===':root, .light')rule.selector='.nexora-scope, '+scope+' .light';
- else if(rule.selector==='.night')rule.selector='.nexora-scope.night, '+scope+' .night';
+ // Keep root and nested theme tokens at one-class specificity so a later exported theme can override them.
+ else if(rule.selector==='.night')rule.selector=scope+'.night, '+scope+' .night';
  else throw Error('Unexpected token selector '+rule.selector);
 });
 const source=postcss.parse(await readFile('src/styles.css','utf8'));

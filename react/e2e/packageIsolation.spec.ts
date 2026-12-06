@@ -36,3 +36,23 @@ test('independent dark scope and reduced effects do not change host appearance',
  await expect(page.locator('body')).not.toHaveClass(/night/);
  await expect(page.locator('body')).not.toHaveAttribute('data-effects',/.+/);
 });
+
+test('exported custom night CSS overrides base tokens in the installed consumer',async({page})=>{
+ const {exportThemeCss,themePresets}=await import('../package-dist/theme.js');
+ await page.goto(app);
+ const dark=page.getByTestId('night-scope');
+ const button=dark.getByRole('button',{name:'Night action'});
+ const light=page.getByTestId('consumer-scope');
+ const host=page.getByTestId('host-area');
+ await expect(button).toHaveCSS('background-color','rgb(181, 191, 255)');
+ await page.addStyleTag({content:exportThemeCss(themePresets.graphite)});
+ await dark.evaluate(el=>el.classList.add('nexora-custom-theme'));
+ await expect(button).toHaveCSS('background-color','rgb(201, 184, 255)');
+ await expect(button).toHaveCSS('color','rgb(0, 0, 0)');
+ await expect(dark).toHaveCSS('color','rgb(245, 242, 255)');
+ await expect(dark).toHaveCSS('background-image','linear-gradient(140deg, rgb(23, 25, 35), rgb(52, 48, 71))');
+ await expect(dark.locator('.glass')).toHaveCSS('background-color','rgb(39, 38, 56)');
+ await expect.poll(()=>dark.evaluate(el=>getComputedStyle(el).getPropertyValue('--glass-blur').trim())).toBe('20px');
+ await expect(light.getByRole('button',{name:'Count 0'})).toHaveCSS('background-color','rgb(7, 89, 133)');
+ await expect(host.getByTestId('host-card')).toHaveCSS('background-color','rgb(240, 230, 220)');
+});
