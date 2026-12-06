@@ -40,10 +40,10 @@ jobs:
         run: |
           mkdir -p dist/storybook
           cp -r storybook-static/. dist/storybook/
-      - name: Checkout pinned v0.6 sources
+      - name: Checkout pinned v0.6.1 sources
         uses: actions/checkout@v4
         with:
-          ref: cb318a4a8fecb5a6cd772b9294aeacbc20ce37a7
+          ref: a1c67ddcddf605556ce3b14287d720a828cde7fd
           path: archive-v06
       - name: Build historical v0.6
         working-directory: archive-v06/react
