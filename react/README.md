@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.6.0
+# Nexora Glass UI — v0.6.1
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -68,3 +68,6 @@ The persistent-announcements Storybook fixture uses a monotonic ref counter inst
 
 ## Advanced Layouts & Dashboards (v0.6)
 Open Builder in the workspace navigation, or Layouts/DashboardBuilder in Storybook. Four fictional templates cover SaaS, Analytics, Cloud Operations and AI Agents. GlassWidget supports desktop native drag-and-drop ordering, accessible move buttons and compact/wide sizes. On narrow screens widgets stack vertically; move buttons work on touch. GlassSplitView provides a pointer and keyboard-adjustable desktop divider (45–80%); small screens stack panels. GlassNavigation provides collapsible nested template groups. GlassChart offers interactive period selection with accessible text. The current template, order, size and divider are saved locally under nexora-dashboard-v1; switching templates resets the layout to that template's defaults. Invalid or unavailable storage falls back safely; no backend or live metrics. The latest stable v0.5.2 is archived at /v0.5/. Tests cover pure layout logic and browser interactions; manual Safari and actual assistive-technology testing remain necessary.
+
+## Dashboard accessibility patch (v0.6.1, Copilot PR #9)
+Chart period buttons expose the same visible label in their accessible name (for example Period 4: 22). Widget resize buttons expose the actual action, Wide or Compact, followed by the widget title; they are action buttons rather than toggles with changing labels. The persistent dashboard status region replaces a sequence-keyed child for each action, including repeated identical announcements. Two Chromium regressions verify visible/accessibility labels and repeated live-region DOM updates. Actual speech-input and screen-reader output still require manual validation.
