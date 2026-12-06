@@ -1,0 +1,16 @@
+import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+const root='dist',assets=join(root,'assets');
+const limits={initialJs:150*1024,totalJs:260*1024,totalCss:45*1024};
+const html=await readFile(join(root,'index.html'),'utf8');
+const files=await readdir(assets);
+const sizes=Object.fromEntries(await Promise.all(files.filter(f=>/\.(js|css)$/.test(f)).map(async f=>[f,gzipSync(await readFile(join(assets,f))).length])));
+const initialFiles=new Set([...html.matchAll(/(?:src|href)=["'](?:\.\/|\/)?assets\/([^"']+\.js)["']/g)].map(m=>m[1]));
+if(!initialFiles.size||[...initialFiles].some(f=>!(f in sizes)))throw Error('Missing initial JavaScript assets in built index.html');
+const bytes={initialJs:[...initialFiles].reduce((n,f)=>n+sizes[f],0),totalJs:Object.entries(sizes).filter(([f])=>f.endsWith('.js')).reduce((n,[,v])=>n+v,0),totalCss:Object.entries(sizes).filter(([f])=>f.endsWith('.css')).reduce((n,[,v])=>n+v,0)};
+const checks=Object.keys(limits).map(name=>({name,bytes:bytes[name],limit:limits[name],pass:bytes[name]<=limits[name]}));
+const report={unit:'gzip bytes',initialFiles:[...initialFiles],checks,assets:sizes};
+await mkdir('quality-reports',{recursive:true});await writeFile('quality-reports/bundle.json',JSON.stringify(report,null,2));
+console.table(checks);
+if(checks.some(c=>!c.pass))process.exitCode=1;
