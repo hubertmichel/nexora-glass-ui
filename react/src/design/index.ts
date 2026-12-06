@@ -16,3 +16,6 @@ export { templates, templateIds, defaultLayout, normalizeLayout, moveWidget, res
 
 export { ThemeBuilder } from '../components/ThemeBuilder';
 export { themePresets, themeStorageKey, normalizeTheme, themeVariables, themeContrast, contrastRatio, bestButtonInk, exportThemeCss, exportThemeJson, importThemeJson, readThemeDraft, saveThemeDraft, type ThemeDraft, type ThemePreset } from './themeBuilder';
+
+export { normalizeEffects, readEffects, saveEffects, effectsStorageKey, type EffectsMode } from './effects';
+export { useEffectsMode } from '../useEffectsMode';
