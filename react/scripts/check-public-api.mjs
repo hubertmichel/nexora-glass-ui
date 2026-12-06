@@ -3,7 +3,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 const expected={
  core:['Avatar','GlassButton','GlassCard','GlassCommandPalette','GlassDialog','GlassDropdown','GlassInput','GlassModal','GlassTabs','GlassToast','Icon','NexoraScope','PageHeading','Sidebar','StatCard','addToast','filterCommands','motionPresets','removeToast','useReducedMotion'],
  layouts:['GlassChart','GlassDashboard','GlassNavigation','GlassSplitView','GlassWidget','clampSplit','defaultLayout','moveWidget','normalizeLayout','readLayout','resizeWidget','saveLayout','storageKey','templateIds','templates'],
- theme:['bestButtonInk','contrastRatio','effectsStorageKey','exportThemeCss','exportThemeJson','importThemeJson','normalizeEffects','normalizeTheme','readEffects','readThemeDraft','saveEffects','saveThemeDraft','themeContrast','themePresets','themeStorageKey','themeVariables','useEffectsMode','useTheme']
+ theme:['ThemeBuilder','bestButtonInk','contrastRatio','effectsStorageKey','exportThemeCss','exportThemeJson','importThemeJson','normalizeEffects','normalizeTheme','readEffects','readThemeDraft','saveEffects','saveThemeDraft','themeContrast','themePresets','themeStorageKey','themeVariables','useEffectsMode','useTheme']
 };
 const root=await import('../package-dist/index.js');
 const report={};
