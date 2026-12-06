@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { Theme } from '../model';
 import { GlassButton } from './Glass';
 import { GlassInput } from './Controls';
-import { filterCommands, type Command, type Toast } from '../design/interaction.ts';
+import { filterCommands, type Command, type Toast } from '../design/interaction';
 import { newToastAnnouncements } from '../design/toastAnnouncements';
 export interface GlassModalProps {open:boolean;onClose:()=>void;title:string;children:ReactNode;footer?:ReactNode}
 export function GlassModal({open,onClose,title,children,footer}:GlassModalProps){
