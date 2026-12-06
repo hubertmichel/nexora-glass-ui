@@ -8,7 +8,7 @@ test('widget order, size and divider persist after reload',async({page})=>{
  await page.getByRole('button',{name:'Move Monthly recurring revenue later'}).click();
  await expect(widgets.first()).toHaveAttribute('data-widget-id','customers');
  const mrr=page.locator('[data-widget-id="mrr"]');
- await mrr.getByRole('button',{name:'Resize Monthly recurring revenue'}).click();
+ await mrr.getByRole('button',{name:'Wide Monthly recurring revenue'}).click();
  await expect(mrr).toHaveClass(/\bwide\b/);
  const split=page.getByRole('separator',{name:'Dashboard panels'});
  await split.focus();
@@ -72,4 +72,45 @@ test('mobile layout stacks widgets with accessible reorder controls',async({page
  await expect(first).toHaveAttribute('data-widget-id','customers');
  await page.getByRole('button',{name:'Finish editing widgets'}).click();
  await expect(page.getByRole('button',{name:'Move Monthly recurring revenue later'})).toHaveCount(0);
+});
+
+test('visible chart and resize labels match their accessible names',async({page})=>{
+ await page.goto(builder);
+ const mrr=page.locator('[data-widget-id="mrr"]');
+ const wide=mrr.getByRole('button',{name:'Wide Monthly recurring revenue',exact:true});
+ await expect(wide).toHaveText('Wide');
+ await wide.click();
+ const compact=mrr.getByRole('button',{name:'Compact Monthly recurring revenue',exact:true});
+ await expect(compact).toHaveText('Compact');
+ await compact.click();
+ await expect(wide).toBeVisible();
+ await page.goto('/iframe.html?id=layouts-dashboardbuilder--interactive-chart&viewMode=story');
+ const period=page.getByRole('button',{name:'Period 4: 22',exact:true});
+ await expect(period).toHaveText('Period 4');
+ await period.click();
+ await expect(period).toHaveAttribute('aria-pressed','true');
+});
+test('repeated moves and resizes update a persistent live region',async({page})=>{
+ await page.goto(builder);
+ const status=page.locator('.builder-status [role="status"]');
+ const mrr=page.locator('[data-widget-id="mrr"]');
+ const later=mrr.getByRole('button',{name:'Move Monthly recurring revenue later'});
+ await expect(status).toHaveText('');
+ await expect(status).toHaveAttribute('aria-live','polite');
+ await expect(status).toHaveAttribute('aria-atomic','true');
+ await status.evaluate(el=>el.setAttribute('data-persistent-test','true'));
+ await later.click();
+ await expect(status).toHaveText('Monthly recurring revenue moved');
+ await status.locator('span').evaluate(el=>el.setAttribute('data-old-announcement','true'));
+ await later.click();
+ await expect(status).toHaveText('Monthly recurring revenue moved');
+ await expect(status.locator('[data-old-announcement]')).toHaveCount(0);
+ await expect(page.locator('.dashboard-widget').nth(2)).toHaveAttribute('data-widget-id','mrr');
+ await mrr.getByRole('button',{name:'Wide Monthly recurring revenue'}).click();
+ await expect(status).toHaveText('Monthly recurring revenue resized');
+ await status.locator('span').evaluate(el=>el.setAttribute('data-old-announcement','true'));
+ await mrr.getByRole('button',{name:'Compact Monthly recurring revenue'}).click();
+ await expect(status).toHaveText('Monthly recurring revenue resized');
+ await expect(status.locator('[data-old-announcement]')).toHaveCount(0);
+ await expect(status).toHaveAttribute('data-persistent-test','true');
 });
