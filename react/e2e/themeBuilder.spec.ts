@@ -39,13 +39,23 @@ test('CSS export reflects current tokens and supports copying and file download'
 test('JSON import validates schema, normalizes values and round-trips',async({page})=>{
  await page.goto(editor);
  await page.getByRole('tab',{name:'JSON',exact:true}).click();
- const input=page.getByLabel('Nexora theme JSON',{exact:true});
+ const input=page.getByRole('textbox',{name:'Nexora theme JSON',exact:true});
+ await expect(input).toHaveAccessibleName('Nexora theme JSON');
  await input.fill('{"version":2,"mode":"night"}');
  await page.getByRole('button',{name:'Import JSON'}).click();
  await expect(page.getByRole('alert')).toContainText('version 1');
+ await expect(input).toHaveAccessibleName('Nexora theme JSON');
+ await expect(input).toHaveAttribute('aria-invalid','true');
+ await expect(input).toHaveAccessibleDescription(/version 1/);
+ await input.fill(JSON.stringify({version:1,mode:['night']}));
+ await page.getByRole('button',{name:'Import JSON'}).click();
+ await expect(page.getByRole('alert')).toContainText('version 1');
+ await expect(input).toHaveAccessibleName('Nexora theme JSON');
  await input.fill(JSON.stringify({version:1,mode:'night',accent:'#334455',blur:99,radius:12}));
  await page.getByRole('button',{name:'Import JSON'}).click();
  await expect(page.getByRole('alert')).toHaveCount(0);
+ await expect(input).toHaveAttribute('aria-invalid','false');
+ await expect(input).not.toHaveAttribute('aria-describedby',/.+/);
  await expect(page.getByRole('textbox',{name:'JSON export'})).toHaveValue(/"blur": 48/);
  await expect(page.getByRole('textbox',{name:'JSON export'})).toHaveValue(/"accent": "#334455"/);
  await page.getByRole('tab',{name:'Live preview'}).click();
@@ -65,4 +75,18 @@ test('contrast warning updates and mobile editor fits the viewport',async({page}
  expect(a).not.toBeNull();expect(b).not.toBeNull();
  expect(Math.abs(a!.x-b!.x)).toBeLessThan(2);expect(b!.y).toBeGreaterThan(a!.y);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('exported CSS reproduces preview background and text on nested scope',async({page})=>{
+ await page.goto(editor);
+ await page.getByLabel('Theme preset',{exact:true}).selectOption('graphite');
+ const preview=page.getByTestId('theme-preview');
+ const expected=await preview.evaluate(el=>({background:getComputedStyle(el).backgroundImage,color:getComputedStyle(el).color}));
+ await page.getByRole('tab',{name:'CSS',exact:true}).click();
+ const css=await page.getByRole('textbox',{name:'CSS export'}).inputValue();
+ await page.addStyleTag({content:css});
+ await page.evaluate(()=>{const wrapper=document.createElement('div');wrapper.className='night nexora-custom-theme';wrapper.id='exported-theme-test';wrapper.textContent='Exported theme';document.querySelector('.nexora-story')!.append(wrapper);});
+ const wrapper=page.locator('#exported-theme-test');
+ await expect(wrapper).toHaveCSS('background-image',expected.background);
+ await expect(wrapper).toHaveCSS('color',expected.color);
 });
