@@ -39,9 +39,9 @@ export function GlassCommandPalette({open,onClose,commands,onSelect}:GlassComman
  useEffect(()=>{if(!open){setQuery('');setActive(0);}},[open]);
  useEffect(()=>{
   const list=listRef.current,item=activeRef.current;if(!open||!list||!item)return;
-  const viewport=list.getBoundingClientRect(),row=item.getBoundingClientRect();
-  if(row.top<viewport.top)list.scrollTop+=row.top-viewport.top;
-  else if(row.bottom>viewport.bottom)list.scrollTop+=row.bottom-viewport.bottom;
+  const top=item.offsetTop,bottom=top+item.offsetHeight;
+  if(top<list.scrollTop)list.scrollTop=top;
+  else if(bottom>list.scrollTop+list.clientHeight)list.scrollTop=bottom-list.clientHeight;
  },[open,selected?.id,query]);
  function choose(id:string){onClose();onSelect(id);}
  function submit(e:FormEvent){e.preventDefault();if(selected)choose(selected.id);}
