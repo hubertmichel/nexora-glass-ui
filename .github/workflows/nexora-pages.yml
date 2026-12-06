@@ -30,6 +30,26 @@ jobs:
         run: npm test
       - name: Typecheck and build
         run: npm run build
+      - name: Build Storybook
+        run: npm run build-storybook
+      - name: Include Storybook catalog
+        run: |
+          mkdir -p dist/storybook
+          cp -r storybook-static/. dist/storybook/
+      - name: Checkout pinned v0.3 sources
+        uses: actions/checkout@v4
+        with:
+          ref: 98c9b544615ae630792d9c011c9ea1386a321af9
+          path: archive-v03
+      - name: Build historical v0.3
+        working-directory: archive-v03/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve Liquid Glass v0.3 demo
+        run: |
+          mkdir -p dist/v0.3
+          cp -r ../archive-v03/react/dist/. dist/v0.3/
       - name: Checkout pinned v0.2 sources
         uses: actions/checkout@v4
         with:
