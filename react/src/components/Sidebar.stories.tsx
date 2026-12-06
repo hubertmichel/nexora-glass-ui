@@ -6,7 +6,7 @@ import { fn } from 'storybook/test';
 function Interactive({initiallyCollapsed=false,initialTheme='light'}:{initiallyCollapsed?:boolean;initialTheme?:Theme}){
  const [state,dispatch]=useReducer(reducer,initiallyCollapsed,initialState);
  const [theme,setTheme]=useState<Theme>(initialTheme);
- return <div className={theme==='night'?'night':''} style={{display:'flex',gap:24,minHeight:620,color:'var(--ink)',background:'var(--bg)',padding:16,borderRadius:24}}>
+ return <div className={theme} style={{display:'flex',gap:24,minHeight:620,color:'var(--ink)',background:'var(--bg)',padding:16,borderRadius:24}}>
  <Sidebar collapsed={state.collapsed} projectsOpen={state.projectsOpen} active={state.page} filter={state.filter} unread={unreadCount(state)} theme={theme} onToggle={()=>dispatch({type:'toggle-sidebar'})} onToggleProjects={()=>dispatch({type:'toggle-projects'})} onNavigate={page=>dispatch({type:'navigate',page})} onProject={filter=>dispatch({type:'select-project',filter})} onTheme={()=>setTheme(t=>t==='light'?'night':'light')}/>
  <div style={{flex:1,minWidth:0}}><h2>{state.page}</h2><p>{state.page==='Projects'?state.filter:'Interact with the sidebar.'}</p>{state.page==='Messages'&&<button className="glass-button" onClick={()=>dispatch({type:'read-message',id:'sophia'})}>Read one message</button>}</div>
  </div>;
