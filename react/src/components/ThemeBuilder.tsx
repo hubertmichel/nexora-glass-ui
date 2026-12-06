@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 import { GlassButton, GlassCard, PageHeading, StatCard } from './Glass';
 import { GlassDropdown, GlassInput, GlassTabs } from './Controls';
 import { GlassChart } from './AdvancedLayouts';
@@ -8,6 +8,7 @@ const rangeFields=[['opacity','Glass opacity',0,100,'%'],['blur','Glass blur',0,
 const presetOptions=[{value:'light',label:'Light Glass'},{value:'night',label:'Night Glass'},{value:'ocean',label:'Ocean'},{value:'graphite',label:'Graphite'}] as const;
 function initial(){try{return readThemeDraft(window.localStorage);}catch{return normalizeTheme(themePresets.light);}}
 export function ThemeBuilder(){
+ const importId=useId(),errorId=importId+'-error';
  const [draft,setDraft]=useState<ThemeDraft>(initial),[preset,setPreset]=useState<ThemePreset|'custom'>('custom'),[tab,setTab]=useState('preview'),[notice,setNotice]=useState(''),[saved,setSaved]=useState(true),[importText,setImportText]=useState(''),[importError,setImportError]=useState('');
  const contrast=themeContrast(draft),css=exportThemeCss(draft),json=exportThemeJson(draft);
  useEffect(()=>{try{setSaved(saveThemeDraft(window.localStorage,draft));}catch{setSaved(false);}},[draft]);
@@ -25,6 +26,6 @@ export function ThemeBuilder(){
  <GlassButton onClick={()=>applyPreset(draft.mode)}>Reset to base</GlassButton><p className="theme-note">{saved?'Draft saved on this device':'Local storage unavailable'}</p></GlassCard>
  <GlassCard className="theme-output"><GlassTabs label="Theme output" value={tab} onChange={setTab} tabs={[
  {id:'preview',label:'Live preview',content:<><div data-testid="theme-preview" className={'theme-preview '+draft.mode} style={themeVariables(draft) as CSSProperties}><div className="eyebrow">CUSTOM WORKSPACE</div><h2>Liquid Glass</h2><div className="stats"><StatCard label="Projects" value="24" trend="+12%"/><StatCard label="Completion" value="87%" trend="+6%"/></div><GlassCard><h2>Activity</h2><GlassChart label="Demo activity" values={[12,16,15,22,18,24,28]} large/><GlassInput label="Sample field" placeholder="Type a value"/><div className="theme-actions"><GlassButton variant="primary" onClick={()=>setNotice("Preview primary action")}>Primary action</GlassButton><GlassButton onClick={()=>setNotice("Preview secondary action")}>Secondary</GlassButton></div></GlassCard></div><div className="theme-contrast"><h2>Contrast checks</h2><p>Primary button: <strong data-testid="button-ratio">{contrast.button.toFixed(2)}:1</strong> · {contrast.button>=4.5?'AA normal text':'Below AA'}</p><p>Text on glass (sampled): <strong data-testid="surface-ratio">{contrast.surface.toFixed(2)}:1</strong> · {contrast.surface>=4.5?'Meets sampled threshold':'Below 4.5:1'}</p><small>Glass samples use the gradient endpoints and alpha blend only. Blur, highlights, other controls and real backgrounds require visual and accessibility checks.</small></div></>},
- {id:'css',label:'CSS',content:exportPanel('css',css)},{id:'json',label:'JSON',content:<>{exportPanel('json',json)}<h2 className="theme-import-title">Import theme</h2><label className="theme-import"><span>Nexora theme JSON</span><textarea value={importText} onChange={e=>{setImportText(e.target.value);setImportError('');}} aria-invalid={Boolean(importError)} placeholder="Paste exported JSON"/></label>{importError&&<p role="alert" className="field-error">{importError}</p>}<GlassButton onClick={importDraft}>Import JSON</GlassButton></>}
+ {id:'css',label:'CSS',content:exportPanel('css',css)},{id:'json',label:'JSON',content:<>{exportPanel('json',json)}<h2 className="theme-import-title">Import theme</h2><div className="theme-import"><label htmlFor={importId}>Nexora theme JSON</label><textarea id={importId} value={importText} onChange={e=>{setImportText(e.target.value);setImportError('');}} aria-invalid={Boolean(importError)} aria-describedby={importError?errorId:undefined} placeholder="Paste exported JSON"/></div>{importError&&<p id={errorId} role="alert" className="field-error">{importError}</p>}<GlassButton onClick={importDraft}>Import JSON</GlassButton></>}
  ]}/><p className="theme-note" role="status">{notice}</p></GlassCard></div></>;
 }
