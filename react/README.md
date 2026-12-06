@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.5.1
+# Nexora Glass UI — v0.5.2
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -62,3 +62,6 @@ The build runner is pinned to Ubuntu 24.04 LTS for Playwright 1.56.1. CI execute
 
 ## Patch v0.5.1 (Copilot PR #6)
 GlassToast keeps a polite, initially empty live region mounted separately from the visible viewport stack. New or updated success/info messages update the live region, errors retain role=alert, and dismissals do not announce surviving messages again. The Playground exports a complete TSX component intended for the src directory, with a CSSProperties type import and cast for the custom blur property. Unit tests compile a generated snippet with the project's TypeScript configuration; browser regression tests verify the live-region DOM lifecycle, not actual screen-reader speech. Manual screen-reader validation remains recommended.
+
+## Patch v0.5.2 (Copilot PR #7)
+The persistent-announcements Storybook fixture uses a monotonic ref counter instead of deriving IDs from the current queue length. Dismissal and clearing no longer reuse IDs. The new Playwright regression reproduces success → info → dismiss success → info, checks that the repeated announcement updates the live-region content and that the two info notifications can be dismissed independently. No production GlassToast API change is needed; Playground already uses an independent counter. The test verifies DOM behavior, not spoken output.
