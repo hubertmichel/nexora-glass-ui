@@ -1,7 +1,8 @@
+import { motionPresets } from '../design/motion.ts';
 /** Damped spring integrated with bounded semi-implicit Euler steps. */
 export interface SpringState { position:number; velocity:number }
 export interface SpringOptions { stiffness:number; damping:number; mass:number }
-export const glide:SpringOptions = {stiffness:300,damping:27,mass:1};
+export const glide:SpringOptions = motionPresets.glide;
 export function stepSpring(state:SpringState,target:number,elapsed:number,options=glide):SpringState {
   let {position,velocity}=state;
   let remaining=Math.min(Math.max(elapsed,0),0.05);
