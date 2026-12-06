@@ -20,7 +20,8 @@ test('toast remains at viewport bottom while page scrolls and tracks nearest the
  await page.getByRole('button',{name:'Send toast'}).click();
  const stack=page.locator('body > .glass-toast-stack');
  await expect(stack).toHaveClass(/\bnight\b/);
- await expect(stack.getByRole('status')).toContainText('Viewport notification');
+ await expect(stack.locator('.glass-toast')).toContainText('Viewport notification');
+ await expect(page.getByRole('status')).toHaveText('Viewport notification');
  await expect(stack).toHaveCSS('color','rgb(240, 243, 255)');
  const before=await stack.boundingBox();
  expect(before).not.toBeNull();
@@ -32,7 +33,8 @@ test('toast remains at viewport bottom while page scrolls and tracks nearest the
  await expect(stack).toHaveClass(/\blight\b/);
  await expect(stack).toHaveCSS('color','rgb(32, 50, 84)');
  await stack.getByRole('button',{name:'Dismiss Viewport notification'}).click();
- await expect(stack.getByRole('status')).toHaveCount(0);
+ await expect(stack.locator('.glass-toast')).toHaveCount(0);
+ await expect(page.getByRole('status')).toBeEmpty();
 });
 test('long command list scrolls active row without stealing focus',async({page})=>{
  await page.goto(story('long-command-list'));
