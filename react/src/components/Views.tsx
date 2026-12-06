@@ -1,4 +1,6 @@
 import { useId } from 'react';
+import type { EffectsMode } from '../design/effects';
+import { GlassDropdown } from './Controls';
 import { Avatar, GlassCard, GlassButton, PageHeading, StatCard } from './Glass';
 import { messages, projects, type ProjectFilter, type Theme } from '../model';
 function Days() { return <div className="days">{['Mon','Tue','Wed','Thu','Fri'].map(d=><span key={d}>{d}</span>)}</div>; }
@@ -20,6 +22,6 @@ export function Messages({read,selected,onRead}:{read:readonly string[];selected
  const detail=messages.find(m=>m.id===selected);
  return <><PageHeading eyebrow="COMMUNICATION" title="Messages"><span aria-live="polite">{unread?unread+' unread conversation'+(unread===1?'':'s'):'You’re all caught up'}</span></PageHeading><div className="glass inbox">{messages.map(m=><button type="button" key={m.id} className={'message '+(selected===m.id?'selected':'')} aria-pressed={selected===m.id} onClick={()=>onRead(m.id)}><Avatar initials={m.initials}/><span className="copy"><b>{m.sender}</b><small>{m.preview}</small></span><time>{m.time}</time>{!read.includes(m.id)&&<i className="unread-dot" aria-label="Unread"/>}</button>)}</div><div aria-live="polite">{detail&&<GlassCard key={detail.id} className="message-detail"><h2>{detail.sender}</h2><p>{detail.body}</p></GlassCard>}</div></>;
 }
-export function Settings({theme,onTheme}:{theme:Theme;onTheme:()=>void}) {
- return <><PageHeading eyebrow="PREFERENCES" title="Settings">Make Nexora yours.</PageHeading><GlassCard className="setting"><span>Appearance</span><GlassButton onClick={onTheme}>Switch to {theme==='night'?'light':'night'}</GlassButton></GlassCard></>;
+export function Settings({theme,onTheme,effects='full',onEffects}:{theme:Theme;onTheme:()=>void;effects?:EffectsMode;onEffects?:(mode:EffectsMode)=>void}) {
+ return <><PageHeading eyebrow="PREFERENCES" title="Settings">Make Nexora yours.</PageHeading><GlassCard className="setting"><span>Appearance</span><GlassButton onClick={onTheme}>Switch to {theme==='night'?'light':'night'}</GlassButton></GlassCard>{onEffects&&<GlassCard><h2>Rendering preferences</h2><GlassDropdown label="Glass effects" value={effects} options={[{value:'full',label:'Full glass effects'},{value:'reduced',label:'Reduced effects (opaque surfaces)'}]} onChange={e=>onEffects(e.target.value==='reduced'?'reduced':'full')}/><p className="muted">Reduced effects disable blur and pointer highlights. System reduced motion and reduced transparency preferences still apply.</p></GlassCard>}</>;
 }

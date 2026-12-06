@@ -30,16 +30,41 @@ jobs:
         run: npm test
       - name: Typecheck and build
         run: npm run build
+      - name: Check application bundle budgets
+        run: npm run test:budget
       - name: Build Storybook
         run: npm run build-storybook
       - name: Install Chromium for browser regression
         run: npx playwright install --with-deps chromium
       - name: Browser regression tests
         run: npm run test:browser
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-quality-${{ github.run_id }}
+          path: |
+            react/quality-reports/
+            react/test-results/
+          if-no-files-found: warn
       - name: Include Storybook catalog
         run: |
           mkdir -p dist/storybook
           cp -r storybook-static/. dist/storybook/
+      - name: Checkout pinned v0.7 sources
+        uses: actions/checkout@v4
+        with:
+          ref: 33350f895a7185f34d512f2aa3018c13df4da53d
+          path: archive-v07
+      - name: Build historical v0.7
+        working-directory: archive-v07/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve Theme Builder v0.7 demo
+        run: |
+          mkdir -p dist/v0.7
+          cp -r ../archive-v07/react/dist/. dist/v0.7/
       - name: Checkout pinned v0.6.1 sources
         uses: actions/checkout@v4
         with:

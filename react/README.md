@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.7.0
+# Nexora Glass UI — v0.8.0
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -19,7 +19,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.7 at the site root, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.8 at the site root, pinned v0.7 at /v0.7/, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -77,3 +77,17 @@ Chart period buttons expose the same visible label in their accessible name (for
 
 ### Theme Builder regression fixes
 The JSON import textarea uses an explicit stable label and error description; validation rejects non-string modes without coercion. Exported CSS applies background and ink to the custom wrapper itself. Browser regressions check invalid-to-valid import and computed styles of an exported nested theme.
+
+## Accessibility & Performance (v0.8)
+- Keyboard: skip link, focus transferred to the active page on navigation, inactive sections inert; visited pages retain their state.
+- Heavy Playground, Dashboard Builder and Theme Builder modules load on demand using React.lazy and Suspense.
+- Settings > Glass effects: reduced effects use opaque fallback surfaces and turn off backdrop blur, decorative background and pointer highlights. Preference is saved locally. System reduced motion, reduced transparency (where supported), forced colors and unavailable backdrop-filter receive CSS/JS fallbacks.
+- Pointer-light geometry reads and writes are batched once per animation frame and paused in hidden documents.
+- Quality gate: axe-core audits five application views in light and night modes against WCAG 2.x A/AA tags. Explicit structural/name/ARIA rules block the CI; all detected violations and incomplete checks are recorded, including contrast for manual assessment. This is not WCAG conformance certification.
+- Bundle budget (gzip, application before historical archives): initial HTML-referenced JS 150 KiB, total emitted JS 260 KiB, total CSS 45 KiB. Run npm run build then npm run test:budget. The initial measure includes HTML modulepreloads, not every possible runtime network request.
+- Opt-in local diagnostics: append ?metrics=1 and listen for nexora:vital CustomEvents (LCP, CLS, INP via web-vitals). No network telemetry. Chromium lab report records available measurements; short sessions may not emit every metric. Lab values are not field p75 or an INP performance guarantee.
+- Run npm run build and npm run build-storybook before npm run test:browser. CI uploads quality-reports (bundle budget and Playwright JSON with axe and lab vitals attachments) even when a check fails. Real assistive technology, Safari, physical devices, translucent contrast and performance on representative hardware remain manual checks.
+- Expected suite: 44 unit tests and 33 Chromium tests. Previous v0.7 is retained at /v0.7/.
+
+### Copilot review fixes (PR #12)
+Each mounted page has an isolated error boundary. A failed lazy chunk leaves navigation and other views usable; the error view offers an explicit full-workspace reload, with an unsaved-changes warning, because React.lazy caches failed imports. Forced-colors active navigation uses matching system Highlight and HighlightText colors, including the Projects toggle. Two new browser regressions simulate a failed module request with subsequent recovery, and compare the active navigation colors against computed system colors.
