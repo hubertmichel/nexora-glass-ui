@@ -1,8 +1,9 @@
 import { useId, useRef, type InputHTMLAttributes, type SelectHTMLAttributes, type ReactNode, type KeyboardEvent } from 'react';
 export interface GlassInputProps extends InputHTMLAttributes<HTMLInputElement> { label:string; hint?:string; error?:string }
-export function GlassInput({label,hint,error,id,className='',...props}:GlassInputProps){
+export function GlassInput({label,hint,error,id,className='','aria-invalid':invalid,'aria-describedby':describedBy,...props}:GlassInputProps){
  const uid=useId(),fieldId=id??uid;
- return <div className={'glass-field '+className}><label htmlFor={fieldId}>{label}</label><input {...props} id={fieldId} className="glass-control" aria-invalid={error?true:undefined} aria-describedby={error||hint?fieldId+'-hint':undefined}/>{(error||hint)&&<small id={fieldId+'-hint'} className={error?'field-error':''}>{error||hint}</small>}</div>;
+ const descriptionIds=[...new Set([...(describedBy??'').split(/\s+/).filter(Boolean),...((error||hint)?[fieldId+'-hint']:[])])].join(' ')||undefined;
+ return <div className={'glass-field '+className}><label htmlFor={fieldId}>{label}</label><input {...props} id={fieldId} className="glass-control" aria-invalid={error?true:invalid} aria-describedby={descriptionIds}/>{(error||hint)&&<small id={fieldId+'-hint'} className={error?'field-error':''}>{error||hint}</small>}</div>;
 }
 export interface GlassDropdownProps extends SelectHTMLAttributes<HTMLSelectElement> {label:string; options:readonly {value:string;label:string;disabled?:boolean}[]}
 export function GlassDropdown({label,options,id,className='',...props}:GlassDropdownProps){
