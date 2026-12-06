@@ -4,6 +4,7 @@ import type { Theme } from '../model';
 import { GlassButton } from './Glass';
 import { GlassInput } from './Controls';
 import { filterCommands, type Command, type Toast } from '../design/interaction.ts';
+import { newToastAnnouncements } from '../design/toastAnnouncements';
 export interface GlassModalProps {open:boolean;onClose:()=>void;title:string;children:ReactNode;footer?:ReactNode}
 export function GlassModal({open,onClose,title,children,footer}:GlassModalProps){
  const ref=useRef<HTMLDialogElement>(null),uid=useId(),returnFocus=useRef<HTMLElement|null>(null);
@@ -22,6 +23,15 @@ export function GlassDialog({open,onClose,onConfirm,title,description,confirmLab
 export interface GlassToastProps {items:readonly Toast[];onDismiss:(id:string)=>void;theme?:Theme}
 export function GlassToast({items,onDismiss,theme}:GlassToastProps){
  const anchor=useRef<HTMLSpanElement>(null),[inheritedTheme,setInheritedTheme]=useState<Theme|null>(null);
+ const previous=useRef<readonly Toast[]>([]);
+ const [announcement,setAnnouncement]=useState({sequence:0,text:''});
+ useEffect(()=>{
+  if(inheritedTheme===null)return;
+  const messages=newToastAnnouncements(previous.current,items);
+  previous.current=items.map(item=>({...item}));
+  if(messages.length)setAnnouncement(old=>({sequence:old.sequence+1,text:messages.join('. ')}));
+  else if(!items.some(item=>item.tone!=='error'))setAnnouncement(old=>old.text?{sequence:old.sequence+1,text:''}:old);
+ },[items,inheritedTheme]);
  useLayoutEffect(()=>{
   const node=anchor.current;if(!node)return;
   const sync=()=>setInheritedTheme(node.closest('.light,.night')?.classList.contains('night')?'night':'light');
@@ -29,7 +39,7 @@ export function GlassToast({items,onDismiss,theme}:GlassToastProps){
   for(let parent:HTMLElement|null=node.parentElement;parent;parent=parent.parentElement)observer.observe(parent,{attributes:true,attributeFilter:['class']});
   return()=>observer.disconnect();
  },[]);
- return <><span ref={anchor} hidden aria-hidden="true"/>{inheritedTheme!==null&&createPortal(<div className={'glass-toast-stack '+(theme??inheritedTheme)} aria-label="Notifications">{items.map(t=><div className="glass glass-toast" key={t.id} data-tone={t.tone}><div role={t.tone==='error'?'alert':'status'}><strong>{t.title}</strong>{t.description&&<small>{t.description}</small>}</div><GlassButton variant="ghost" size="sm" aria-label={'Dismiss '+t.title} onClick={()=>onDismiss(t.id)}>×</GlassButton></div>)}</div>,document.body)}</>;
+ return <><span ref={anchor} hidden aria-hidden="true"/>{inheritedTheme!==null&&createPortal(<><div className="glass-toast-announcement" role="status" aria-live="polite" aria-atomic="true"><span key={announcement.sequence}>{announcement.text}</span></div><div className={'glass-toast-stack '+(theme??inheritedTheme)} aria-label="Notifications">{items.map(t=><div className="glass glass-toast" key={t.id} data-tone={t.tone}><div role={t.tone==='error'?'alert':undefined}><strong>{t.title}</strong>{t.description&&<small>{t.description}</small>}</div><GlassButton variant="ghost" size="sm" aria-label={'Dismiss '+t.title} onClick={()=>onDismiss(t.id)}>×</GlassButton></div>)}</div></>,document.body)}</>;
 }
 export interface GlassCommandPaletteProps {open:boolean;onClose:()=>void;commands:readonly Command[];onSelect:(id:string)=>void}
 export function GlassCommandPalette({open,onClose,commands,onSelect}:GlassCommandPaletteProps){
