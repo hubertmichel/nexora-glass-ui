@@ -1,4 +1,4 @@
-// Public source entry point for consumers in the monorepo. Not yet an npm package.
+// Source entry point for the monorepo. Distributable entry points are in src/library.
 export { GlassCard, GlassButton, StatCard, Avatar, PageHeading, type GlassCardProps, type GlassButtonProps, type GlassCardVariant, type GlassButtonVariant, type GlassButtonSize } from '../components/Glass';
 export { Sidebar, type SidebarProps } from '../components/Sidebar';
 export { Icon, type IconName } from '../components/Icon';

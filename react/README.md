@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.8.0
+# Nexora Glass UI — v0.9.0
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -19,7 +19,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.8 at the site root, pinned v0.7 at /v0.7/, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.9 at the site root, pinned v0.8 at /v0.8/, pinned v0.7 at /v0.7/, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -91,3 +91,9 @@ The JSON import textarea uses an explicit stable label and error description; va
 
 ### Copilot review fixes (PR #12)
 Each mounted page has an isolated error boundary. A failed lazy chunk leaves navigation and other views usable; the error view offers an explicit full-workspace reload, with an unsaved-changes warning, because React.lazy caches failed imports. Forced-colors active navigation uses matching system Highlight and HighlightText colors, including the Projects toggle. Two new browser regressions simulate a failed module request with subsequent recovery, and compare the active navigation colors against computed system colors.
+
+## Packaging & Developer Experience (v0.9)
+The separate library build emits ESM modules, React peer dependencies, CSS and TypeScript declarations in package-dist. The actual tarball is tested in independent Vite and Next.js projects. CLI scaffolds from a local tarball, with no overwrite or automatic installation. See PACKAGE.md for full installation and integration details. The package is private, not published to npm. CSS retains global demo styles; isolating them for arbitrary host applications and choosing a license/registry identity remain release decisions. CI archives the tarball and smoke report and preserves /v0.8/.
+
+### Copilot review fixes (PR #13)
+The CLI copies actual tarball bytes even if --package is a symlink. The integration test deletes the source archive and link, relocates the generated Vite project, then installs and builds it. A TypeScript-AST declaration postprocessor qualifies all relative declaration imports/exports with .js (including import types), validates resolution, and removes the extracted CSS side-effect reference from the declaration entry. The installed tarball is typechecked with NodeNext and Node16, strict mode and skipLibCheck disabled, in addition to the existing Bundler and Next.js checks.

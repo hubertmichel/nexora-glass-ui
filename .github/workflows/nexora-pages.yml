@@ -32,6 +32,10 @@ jobs:
         run: npm run build
       - name: Check application bundle budgets
         run: npm run test:budget
+      - name: Build distributable library
+        run: npm run build:package
+      - name: Pack and test independent Vite and Next.js consumers
+        run: npm run test:package
       - name: Build Storybook
         run: npm run build-storybook
       - name: Install Chromium for browser regression
@@ -51,6 +55,20 @@ jobs:
         run: |
           mkdir -p dist/storybook
           cp -r storybook-static/. dist/storybook/
+      - name: Checkout pinned v0.8 sources
+        uses: actions/checkout@v4
+        with:
+          ref: 6c34f89b5e02d5d93765785fda8c45288064b87a
+          path: archive-v08
+      - name: Build historical v0.8
+        working-directory: archive-v08/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve Accessibility and Performance v0.8 demo
+        run: |
+          mkdir -p dist/v0.8
+          cp -r ../archive-v08/react/dist/. dist/v0.8/
       - name: Checkout pinned v0.7 sources
         uses: actions/checkout@v4
         with:
