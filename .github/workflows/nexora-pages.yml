@@ -34,6 +34,8 @@ jobs:
         run: npm run test:budget
       - name: Build distributable library
         run: npm run build:package
+      - name: Verify public package API contract
+        run: npm run test:api
       - name: Pack and test independent Vite and Next.js consumers
         run: npm run test:package
       - name: Build Storybook
@@ -55,6 +57,20 @@ jobs:
         run: |
           mkdir -p dist/storybook
           cp -r storybook-static/. dist/storybook/
+      - name: Checkout pinned v0.9 sources
+        uses: actions/checkout@v4
+        with:
+          ref: 786c6289a78e4f1d27fca50de6a7b5526e7ca0cd
+          path: archive-v09
+      - name: Build historical v0.9
+        working-directory: archive-v09/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve Packaging v0.9 demo
+        run: |
+          mkdir -p dist/v0.9
+          cp -r ../archive-v09/react/dist/. dist/v0.9/
       - name: Checkout pinned v0.8 sources
         uses: actions/checkout@v4
         with:

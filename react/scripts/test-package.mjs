@@ -40,16 +40,17 @@ try{
   if(template==='vite'){
    await writeFile(join(target,'node-resolution.mts'),[
     "import { createElement } from 'react';",
-    "import { GlassCard, type GlassCardProps } from 'nexora-glass-ui';",
+    "import { GlassCard, type GlassCardProps, NexoraScope, type NexoraScopeProps } from 'nexora-glass-ui';",
     "import { GlassInput, type GlassInputProps, type Toast } from 'nexora-glass-ui/core';",
     "import { GlassChart, type DashboardLayout, defaultLayout } from 'nexora-glass-ui/layouts';",
     "import { themePresets, type ThemeDraft } from 'nexora-glass-ui/theme';",
     "const card: GlassCardProps = { variant: 'elevated' };",
+    "const scope: NexoraScopeProps = { theme: 'night', effects: 'reduced' };",
     "const field: GlassInputProps = { label: 'Name' };",
     "const layout: DashboardLayout = defaultLayout();",
     "const theme: ThemeDraft = themePresets.ocean;",
     "const toast: Toast = { id: '1', title: 'Ready', tone: 'success' };",
-    "void [createElement(GlassCard, card), createElement(GlassInput, field), GlassChart, layout, theme, toast];"
+    "void [createElement(NexoraScope, scope, createElement(GlassCard, card)), createElement(GlassInput, field), GlassChart, layout, theme, toast];"
    ].join('\n'));
    for(const mode of ['NodeNext','Node16']){
     run(process.execPath,[join(target,'node_modules/typescript/bin/tsc'),'--noEmit','--strict','--skipLibCheck','false','--noUncheckedSideEffectImports','--target','ES2022','--lib','ES2022,DOM,DOM.Iterable','--jsx','react-jsx','--module',mode,'--moduleResolution',mode,'node-resolution.mts'],target);
