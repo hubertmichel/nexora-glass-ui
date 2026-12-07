@@ -47,10 +47,13 @@
     "types",
     "bin",
     "templates",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hubertmichel/nexora-glass-ui.git"
-  }
+  },
+  "license": "MIT",
+  "author": "Michel Hubert"
 }

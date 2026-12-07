@@ -13,10 +13,10 @@ assert.ok(packed.filename);
 const archive=join(report,packed.filename);
 const sha256=createHash('sha256').update(await readFile(archive)).digest('hex');
 const entries=new Set(packed.files.map(f=>f.path));
-for(const file of ['index.js','core.js','layouts.js','theme.js','styles.css','package.json','types/library/index.d.ts','types/library/core.d.ts','types/library/layouts.d.ts','types/library/theme.d.ts','bin/create-nexora.mjs','templates/vite/src/main.tsx','templates/next/app/page.tsx'])assert.ok(entries.has(file),'Missing '+file);
+for(const file of ['index.js','core.js','layouts.js','theme.js','styles.css','package.json','LICENSE','types/library/index.d.ts','types/library/core.d.ts','types/library/layouts.d.ts','types/library/theme.d.ts','bin/create-nexora.mjs','templates/vite/src/main.tsx','templates/next/app/page.tsx'])assert.ok(entries.has(file),'Missing '+file);
 assert.ok(![...entries].some(f=>f.includes('.stories.')||f.includes('node_modules/')));
 const pkg=JSON.parse(await readFile(join(dist,'package.json'),'utf8'));
-assert.equal(pkg.private,true);assert.ok(pkg.peerDependencies.react);assert.ok(pkg.peerDependencies['react-dom']);
+assert.equal(pkg.private,true);assert.equal(pkg.license,'MIT');assert.ok(pkg.peerDependencies.react);assert.ok(pkg.peerDependencies['react-dom']);
 const temp=await mkdtemp(join(tmpdir(),'nexora-consumer-'));
 try{
  for(const template of ['vite','next']){
@@ -38,6 +38,10 @@ try{
   const duplicate=spawnSync(process.execPath,[join(dist,'bin/create-nexora.mjs'),target,'--package',archive,'--template',template],{encoding:'utf8'});
   assert.equal(duplicate.status,1);assert.match(duplicate.stderr,/must be empty/);
   run(npm,['install','--no-audit','--no-fund'],target);
+  const installed=join(target,'node_modules','nexora-glass-ui');
+  const installedPkg=JSON.parse(await readFile(join(installed,'package.json'),'utf8'));
+  assert.equal(installedPkg.license,'MIT');
+  assert.equal(await readFile(join(installed,'LICENSE'),'utf8'),await readFile(join(root,'..','LICENSE'),'utf8'),'Installed archive must preserve MIT license text');
   run(npm,['run','build'],target);
   if(template==='vite'){
    await writeFile(join(target,'node-resolution.mts'),[
@@ -65,5 +69,5 @@ try{
    await cp(join(target,'dist'),consumerDist,{recursive:true});
   }
  }
- await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,sha256,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,checks:['tarball contents','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
+ await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,sha256,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,license:pkg.license,checks:['tarball contents','MIT license metadata and installed license text','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
 }finally{await rm(temp,{recursive:true,force:true});}

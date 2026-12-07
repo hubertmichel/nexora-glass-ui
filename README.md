@@ -35,3 +35,7 @@ Le site est statique ; aucun secret ou service distant n'est nécessaire.
 ## Vérifications manuelles
 
 Tester l'ouverture/fermeture de la sidebar, le sous-menu Projects, le passage aux Messages, la lecture des trois messages, le changement de thème puis le rechargement, le clavier et le mode de mouvement réduit, sur ordinateur et mobile. Les messages reviennent à leur état initial au rechargement.
+
+## Licence
+
+Nexora UI Kit est placé sous licence [MIT](LICENSE), copyright © 2026 Michel Hubert. Les composants et dépendances tiers conservent leurs licences respectives. Le package npm reste privé et n'est pas publié sur le registre.
