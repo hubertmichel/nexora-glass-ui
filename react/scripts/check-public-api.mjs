@@ -15,8 +15,10 @@ for(const [entry,keys] of Object.entries(expected)){
 }
 assert.deepEqual(Object.keys(root).sort(),Object.values(expected).flat().sort());
 const manifest=JSON.parse(await readFile('package-dist/package.json','utf8'));
-assert.equal(manifest.private,true,'Release candidate must not be publishable');
-assert.equal(manifest.version,'1.0.0-rc.1');
+assert.equal(manifest.private,true,'Private release preparation must not be publishable');
+assert.equal(manifest.version,'1.0.0');
+assert.equal(manifest.license,'MIT');
+assert.equal(await readFile('package-dist/LICENSE','utf8'),await readFile('../LICENSE','utf8'),'Distribution must preserve the repository license');
 await mkdir('quality-reports',{recursive:true});
 await writeFile('quality-reports/public-api.json',JSON.stringify(report,null,2));
 console.log('Public runtime API contract passed.');

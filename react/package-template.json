@@ -1,6 +1,6 @@
 {
   "name": "nexora-glass-ui",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Nexora Liquid Glass-inspired React component library",
   "type": "module",
   "private": true,
@@ -47,10 +47,14 @@
     "types",
     "bin",
     "templates",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.txt"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hubertmichel/nexora-glass-ui.git"
-  }
+  },
+  "license": "MIT",
+  "author": "Michel Hubert"
 }

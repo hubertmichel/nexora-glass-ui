@@ -1,6 +1,6 @@
 {
   "name": "nexora-glass-ui",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,7 +18,9 @@
     "test:budget": "node scripts/bundle-budget.mjs",
     "build:package": "node scripts/scope-css.mjs && vite build --config vite.library.config.ts && tsc -p tsconfig.library.json && node scripts/fix-declarations.mjs && node scripts/prepare-package.mjs",
     "test:package": "node scripts/test-package.mjs",
-    "test:api": "node scripts/check-public-api.mjs"
+    "test:api": "node scripts/check-public-api.mjs",
+    "check:registry": "node scripts/check-registry.mjs",
+    "check:licenses": "node scripts/inventory-dependencies.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -40,5 +42,6 @@
     "@playwright/test": "1.56.1",
     "@axe-core/playwright": "4.10.2",
     "postcss": "^8.5.6"
-  }
+  },
+  "license": "MIT"
 }

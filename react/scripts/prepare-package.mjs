@@ -7,4 +7,5 @@ await copyFile('scripts/create-nexora.mjs','package-dist/bin/create-nexora.mjs')
 await chmod('package-dist/bin/create-nexora.mjs',0o755);
 await cp('templates','package-dist/templates',{recursive:true});
 await copyFile('PACKAGE.md','package-dist/README.md');
+await copyFile('../LICENSE','package-dist/LICENSE');
 await writeFile('package-dist/package.json',JSON.stringify(metadata,null,2)+'\n');

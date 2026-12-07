@@ -1,6 +1,6 @@
-# Nexora Glass UI — v1.0.0-rc.1
+# Nexora Glass UI — v1.0.0 private preview
 
-React 19, ESM-only, TypeScript declarations. Private local tarball preview, not published on npm. React and React DOM are peer dependencies. No public licensing grant is made by this preview.
+React 19, ESM-only, TypeScript declarations. Private local tarball preview, not published on npm. React and React DOM are peer dependencies. Nexora's original code is licensed under MIT (Copyright © 2026 Michel Hubert); the complete license accompanies the archive in LICENSE. Third-party components retain their respective licenses. The distribution remains private and has not been published to npm.
 
 ## Build and install
 
@@ -11,7 +11,7 @@ npm install
 npm run build:package
 npm pack ./package-dist
 # In an existing React 19 project:
-npm install /absolute/path/to/nexora-glass-ui-1.0.0-rc.1.tgz
+npm install /absolute/path/to/nexora-glass-ui-1.0.0.tgz
 ```
 
 ```tsx
@@ -30,7 +30,7 @@ The root entry exports all public APIs. Subpaths /core, /layouts and /theme prov
 After extracting the packed library or installing it in a tools project, run:
 
 ```sh
-npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-1.0.0-rc.1.tgz --template vite
+npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-1.0.0.tgz --template vite
 cd my-app
 npm install
 npm run dev
@@ -42,7 +42,7 @@ Use --template next for Next.js App Router. The CLI copies the tarball bytes int
 
 Run npm run build:package and npm run test:package. The latter packs the actual artifact, verifies its files, scaffolds independent Vite and Next.js projects in a temporary directory, installs the tarball, compiles both, typechecks the installed declarations with NodeNext and Node16 (skipLibCheck disabled), verifies symlink-safe scaffolding and relocation, and verifies Node ESM imports and server rendering. CI stores the tarball and quality reports. Run npm run test:api after the package build to verify public export names and root/subpath identity. Browser tests also exercise the compiled installed Vite consumer alongside unrelated host elements. See RELEASE-CHECKLIST.md in the repository for the publication gates. The existing source-based Playground snippet remains intended for the monorepo; use the imports above in external applications.
 
-No npm registry publication, CommonJS support or license selection is included in this preview.
+No npm registry publication or CommonJS support is included in this preview.
 
 ## API map
 | Entry | Main exports |
@@ -54,3 +54,6 @@ No npm registry publication, CommonJS support or license selection is included i
 
 ## Migration from v0.9
 Add NexoraScope around existing library components, including Next.js pages. The stylesheet no longer styles the host body, generic buttons or unscoped light/night classes. Replace global appearance hooks with host-controlled theme and effects props when embedding. The demo app retains its original stylesheet.
+
+## Third-party notices
+The tarball includes THIRD_PARTY_NOTICES.txt generated from the emitted JavaScript module inventory. React and React DOM are external peer dependencies. Original Nexora code is MIT; third-party code retains its own terms. See THIRD-PARTY-REVIEW.md in the repository for the remaining distribution review.
