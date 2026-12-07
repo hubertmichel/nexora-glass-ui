@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.9.0
+# Nexora Glass UI — v1.0.0-rc.1
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -19,7 +19,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v0.9 at the site root, pinned v0.8 at /v0.8/, pinned v0.7 at /v0.7/, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v1.0 RC1 at the site root, pinned v0.9 at /v0.9/, pinned v0.8 at /v0.8/, pinned v0.7 at /v0.7/, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -97,3 +97,9 @@ The separate library build emits ESM modules, React peer dependencies, CSS and T
 
 ### Copilot review fixes (PR #13)
 The CLI copies actual tarball bytes even if --package is a symlink. The integration test deletes the source archive and link, relocates the generated Vite project, then installs and builds it. A TypeScript-AST declaration postprocessor qualifies all relative declaration imports/exports with .js (including import types), validates resolution, and removes the extracted CSS side-effect reference from the declaration entry. The installed tarball is typechecked with NodeNext and Node16, strict mode and skipLibCheck disabled, in addition to the existing Bundler and Next.js checks.
+
+## v1.0.0-rc.1
+The library stylesheet is scoped to NexoraScope, without global Tailwind reset or document body rules; the demo stylesheet stays unchanged. Portal toasts have their own scope. The scope isolates outgoing CSS, not incoming host CSS; legacy global hooks and custom portal tokens have documented limitations. Runtime public API contract and three installed-consumer browser regressions add to the existing 77 tests (44 unit + 36 browser expected). Run build:package and test:package before test:browser so the consumer build exists. See PACKAGE.md and RELEASE-CHECKLIST.md. The candidate is private and no publication/tag is authorized by this branch.
+
+### Copilot review fix (PR #14)
+Root night token selectors now use :where(.nexora-scope).night, matching the single-class specificity of the base light and nested theme rules. A subsequent exported .nexora-custom-theme stylesheet can override the night preset by normal cascade order. A browser regression applies the actual Graphite export from the built library to the installed Vite consumer, checking accent, ink, gradient, opaque glass fallback and blur tokens, as well as neighboring host and light-scope isolation.

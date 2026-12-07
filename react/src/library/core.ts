@@ -8,3 +8,5 @@ export {type Toast,type Command,filterCommands,addToast,removeToast} from '../de
 export {type Page,type ProjectFilter,type Theme} from '../model';
 export {useReducedMotion} from '../motion/useReducedMotion';
 export {motionPresets,type MotionPreset} from '../design/motion';
+
+export {NexoraScope,type NexoraScopeProps} from './NexoraScope';

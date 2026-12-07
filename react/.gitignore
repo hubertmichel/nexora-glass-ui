@@ -8,3 +8,6 @@ quality-reports/
 
 package-dist/
 *.tgz
+
+package-consumer-dist/
+src/library/scoped.generated.css

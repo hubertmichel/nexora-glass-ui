@@ -1,4 +1,4 @@
-# Nexora Glass UI — v0.9 preview
+# Nexora Glass UI — v1.0.0-rc.1
 
 React 19, ESM-only, TypeScript declarations. Private local tarball preview, not published on npm. React and React DOM are peer dependencies. No public licensing grant is made by this preview.
 
@@ -11,26 +11,26 @@ npm install
 npm run build:package
 npm pack ./package-dist
 # In an existing React 19 project:
-npm install /absolute/path/to/nexora-glass-ui-0.9.0.tgz
+npm install /absolute/path/to/nexora-glass-ui-1.0.0-rc.1.tgz
 ```
 
 ```tsx
-import { GlassCard, GlassButton } from 'nexora-glass-ui/core';
+import { NexoraScope, GlassCard, GlassButton } from 'nexora-glass-ui/core';
 import 'nexora-glass-ui/styles.css';
 
 export default function Example() {
-  return <GlassCard><GlassButton variant="primary">Hello Nexora</GlassButton></GlassCard>;
+  return <NexoraScope theme="light"><GlassCard><GlassButton variant="primary">Hello Nexora</GlassButton></GlassCard></NexoraScope>;
 }
 ```
 
-The root entry exports all public APIs. Subpaths /core, /layouts and /theme provide narrower entry points; tree shaking depends on the consumer bundler. Explicitly import the stylesheet once. It includes global reset, body and workspace rules inherited from the demo; use it in a dedicated Nexora application and review conflicts before adding it to an existing design system. Theme variables can be overridden inside light/night scopes.
+The root entry exports all public APIs. Subpaths /core, /layouts and /theme provide narrower entry points; tree shaking depends on the consumer bundler. Explicitly import the stylesheet once. Wrap all components in NexoraScope. The packaged stylesheet is generated with .nexora-scope selectors, excludes the global Tailwind reset and body decoration, and namespaces animation names. Use theme='light' or theme='night' and effects='reduced' for opaque glass. You can apply themeVariables(draft) as inline style and background:var(--bg) for a custom theme. Alternatively load the output of exportThemeCss(draft) after nexora-glass-ui/styles.css and pass className="nexora-custom-theme" with the matching theme prop (light or night) to NexoraScope. Both root theme selectors have one-class specificity, so the later exported CSS wins through the normal cascade. Theme and effect state can be managed by the host; the legacy useTheme/useEffectsMode hooks modify document.body and localStorage and should only be used deliberately for standalone applications. The scope prevents library CSS leaking outside, not host CSS entering; it is not Shadow DOM. Toast portals are independently scoped under document.body and inherit light/night base appearance, not custom inline tokens or reduced-effects state.
 
 ## Create a standalone app
 
 After extracting the packed library or installing it in a tools project, run:
 
 ```sh
-npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-0.9.0.tgz --template vite
+npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-1.0.0-rc.1.tgz --template vite
 cd my-app
 npm install
 npm run dev
@@ -40,6 +40,17 @@ Use --template next for Next.js App Router. The CLI copies the tarball bytes int
 
 ## Verification
 
-Run npm run build:package and npm run test:package. The latter packs the actual artifact, verifies its files, scaffolds independent Vite and Next.js projects in a temporary directory, installs the tarball, compiles both, typechecks the installed declarations with NodeNext and Node16 (skipLibCheck disabled), verifies symlink-safe scaffolding and relocation, and verifies Node ESM imports and server rendering. CI stores the tarball and quality reports. The existing source-based Playground snippet remains intended for the monorepo; use the imports above in external applications.
+Run npm run build:package and npm run test:package. The latter packs the actual artifact, verifies its files, scaffolds independent Vite and Next.js projects in a temporary directory, installs the tarball, compiles both, typechecks the installed declarations with NodeNext and Node16 (skipLibCheck disabled), verifies symlink-safe scaffolding and relocation, and verifies Node ESM imports and server rendering. CI stores the tarball and quality reports. Run npm run test:api after the package build to verify public export names and root/subpath identity. Browser tests also exercise the compiled installed Vite consumer alongside unrelated host elements. See RELEASE-CHECKLIST.md in the repository for the publication gates. The existing source-based Playground snippet remains intended for the monorepo; use the imports above in external applications.
 
 No npm registry publication, CommonJS support or license selection is included in this preview.
+
+## API map
+| Entry | Main exports |
+|---|---|
+| `/core` | NexoraScope, GlassCard, GlassButton, GlassInput, GlassDropdown, GlassTabs, GlassModal, GlassDialog, GlassToast, GlassCommandPalette, Sidebar, StatCard, Avatar, PageHeading, Icon |
+| `/layouts` | GlassDashboard, GlassWidget, GlassSplitView, GlassNavigation, GlassChart, layout models and persistence helpers |
+| `/theme` | ThemeBuilder, theme presets, token generation, contrast, JSON/CSS import/export, legacy appearance hooks |
+| `/styles.css` | Scoped component stylesheet (import once) |
+
+## Migration from v0.9
+Add NexoraScope around existing library components, including Next.js pages. The stylesheet no longer styles the host body, generic buttons or unscoped light/night classes. Replace global appearance hooks with host-controlled theme and effects props when embedding. The demo app retains its original stylesheet.

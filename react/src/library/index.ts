@@ -1,5 +1,5 @@
 "use client";
-import '../styles.css';
+import './scoped.generated.css';
 export * from './core';
 export * from './layouts';
 export * from './theme';

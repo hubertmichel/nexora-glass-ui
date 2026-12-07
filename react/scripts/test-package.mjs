@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 const root=process.cwd(),dist=resolve('package-dist'),report=resolve('quality-reports');
@@ -40,16 +40,17 @@ try{
   if(template==='vite'){
    await writeFile(join(target,'node-resolution.mts'),[
     "import { createElement } from 'react';",
-    "import { GlassCard, type GlassCardProps } from 'nexora-glass-ui';",
+    "import { GlassCard, type GlassCardProps, NexoraScope, type NexoraScopeProps } from 'nexora-glass-ui';",
     "import { GlassInput, type GlassInputProps, type Toast } from 'nexora-glass-ui/core';",
     "import { GlassChart, type DashboardLayout, defaultLayout } from 'nexora-glass-ui/layouts';",
     "import { themePresets, type ThemeDraft } from 'nexora-glass-ui/theme';",
     "const card: GlassCardProps = { variant: 'elevated' };",
+    "const scope: NexoraScopeProps = { theme: 'night', effects: 'reduced' };",
     "const field: GlassInputProps = { label: 'Name' };",
     "const layout: DashboardLayout = defaultLayout();",
     "const theme: ThemeDraft = themePresets.ocean;",
     "const toast: Toast = { id: '1', title: 'Ready', tone: 'success' };",
-    "void [createElement(GlassCard, card), createElement(GlassInput, field), GlassChart, layout, theme, toast];"
+    "void [createElement(NexoraScope, scope, createElement(GlassCard, card)), createElement(GlassInput, field), GlassChart, layout, theme, toast];"
    ].join('\n'));
    for(const mode of ['NodeNext','Node16']){
     run(process.execPath,[join(target,'node_modules/typescript/bin/tsc'),'--noEmit','--strict','--skipLibCheck','false','--noUncheckedSideEffectImports','--target','ES2022','--lib','ES2022,DOM,DOM.Iterable','--jsx','react-jsx','--module',mode,'--moduleResolution',mode,'node-resolution.mts'],target);
@@ -57,7 +58,10 @@ try{
    await writeFile(join(target,'smoke.mjs'),"import assert from 'node:assert/strict';\nimport {createElement} from 'react';\nimport {renderToString} from 'react-dom/server';\nimport {GlassCard} from 'nexora-glass-ui';\nimport {GlassButton} from 'nexora-glass-ui/core';\nimport {GlassChart} from 'nexora-glass-ui/layouts';\nimport {themePresets} from 'nexora-glass-ui/theme';\nassert.match(renderToString(createElement(GlassCard,null,createElement(GlassButton,null,'Ready'))),/Ready/);\nassert.equal(typeof GlassChart,'function');assert.equal(themePresets.ocean.mode,'light');\n");
    run(process.execPath,['smoke.mjs'],target);
    assert.ok((await readdir(join(target,'dist','assets'))).some(f=>f.endsWith('.css')));
+   const consumerDist=resolve(root,'package-consumer-dist');
+   await rm(consumerDist,{recursive:true,force:true});
+   await cp(join(target,'dist'),consumerDist,{recursive:true});
   }
  }
- await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,checks:['tarball contents','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build']},null,2));
+ await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,checks:['tarball contents','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
 }finally{await rm(temp,{recursive:true,force:true});}
