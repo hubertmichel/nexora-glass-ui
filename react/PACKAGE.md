@@ -54,3 +54,6 @@ No npm registry publication or CommonJS support is included in this preview.
 
 ## Migration from v0.9
 Add NexoraScope around existing library components, including Next.js pages. The stylesheet no longer styles the host body, generic buttons or unscoped light/night classes. Replace global appearance hooks with host-controlled theme and effects props when embedding. The demo app retains its original stylesheet.
+
+## Third-party notices
+The tarball includes THIRD_PARTY_NOTICES.txt generated from the emitted JavaScript module inventory. React and React DOM are external peer dependencies. Original Nexora code is MIT; third-party code retains its own terms. See THIRD-PARTY-REVIEW.md in the repository for the remaining distribution review.

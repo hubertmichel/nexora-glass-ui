@@ -25,3 +25,6 @@
 
 ## Publishing runbook
 See PUBLISHING.md for the approval and identity gates. The private package smoke report includes the SHA-256 of the tested tarball; verify it after downloading. The approved publishable artifact must be rebuilt and retested.
+
+## Evidence for remaining reviews
+CI generates dependency-licenses.json and bundled-licenses.json and packages THIRD_PARTY_NOTICES.txt. Review these reports and generated/virtual modules, CSS/assets and license terms using THIRD-PARTY-REVIEW.md; review is not yet signed off. Record actual manual checks using ACCESSIBILITY-MANUAL.md; none is marked as passed. Publication remains prohibited until approved.

@@ -19,7 +19,8 @@
     "build:package": "node scripts/scope-css.mjs && vite build --config vite.library.config.ts && tsc -p tsconfig.library.json && node scripts/fix-declarations.mjs && node scripts/prepare-package.mjs",
     "test:package": "node scripts/test-package.mjs",
     "test:api": "node scripts/check-public-api.mjs",
-    "check:registry": "node scripts/check-registry.mjs"
+    "check:registry": "node scripts/check-registry.mjs",
+    "check:licenses": "node scripts/inventory-dependencies.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

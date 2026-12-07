@@ -26,6 +26,8 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Inventory installed dependency licenses
+        run: npm run check:licenses
       - name: Unit tests
         run: npm test
       - name: Typecheck and build
