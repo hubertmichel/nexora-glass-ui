@@ -2,32 +2,7 @@ name: Nexora npm release preflight and staging
 on:
   workflow_dispatch:
     inputs:
-      verify-transfer:
-    # Exercise the actual artifact download and archive layout even on read-only PRs.
-    needs: verify
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: react/scripts/check-stage-candidate.mjs
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
-          path: release-input
-          merge-multiple: true
-      - name: Verify downloaded archive layout and checksum offline
-        run: |
-          node --input-type=module -e 'import {readFile} from "node:fs/promises"; import {validateArchive} from "./react/scripts/check-stage-candidate.mjs"; const report=JSON.parse(await readFile("release-input/release-preflight.json","utf8")); console.log(await validateArchive("release-input",report.version));'
-  stage:
+      stage:
         description: 'Explicitly authorize staging (never direct publication)'
         type: boolean
         default: false
@@ -105,6 +80,31 @@ jobs:
             react/quality-reports/
             react/test-results/
           if-no-files-found: warn
+  verify-transfer:
+    # Exercise the actual artifact download and archive layout even on read-only PRs.
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: react/scripts/check-stage-candidate.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          path: release-input
+          merge-multiple: true
+      - name: Verify downloaded archive layout and checksum offline
+        run: |
+          node --input-type=module -e 'import {readFile} from "node:fs/promises"; import {validateArchive} from "./react/scripts/check-stage-candidate.mjs"; const report=JSON.parse(await readFile("release-input/release-preflight.json","utf8")); console.log(await validateArchive("release-input",report.version));'
   stage:
     # No PR, push, tag, or default manual run can obtain staging authority.
     if: github.event_name == 'workflow_dispatch' && inputs.stage == true && github.ref == 'refs/heads/main' && github.repository == 'hubertmichel/nexora-glass-ui'
