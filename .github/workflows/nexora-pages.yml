@@ -61,6 +61,20 @@ jobs:
         run: |
           mkdir -p dist/storybook
           cp -r storybook-static/. dist/storybook/
+      - name: Checkout pinned v1.0.0 sources
+        uses: actions/checkout@v4
+        with:
+          ref: da23ab7504d900285492fc1368121a0e2564c5bb
+          path: archive-v100
+      - name: Build historical v1.0.0
+        working-directory: archive-v100/react
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Preserve first stable demo
+        run: |
+          mkdir -p dist/v1.0.0
+          cp -r ../archive-v100/react/dist/. dist/v1.0.0/
       - name: Checkout pinned v0.9 sources
         uses: actions/checkout@v4
         with:
