@@ -76,3 +76,32 @@ Add NexoraScope around existing library components, including Next.js pages. The
 
 ## Third-party notices
 The tarball includes THIRD_PARTY_NOTICES.txt generated from the emitted JavaScript module inventory. React and React DOM are external peer dependencies. Original Nexora code is MIT; third-party code retains its own terms. See THIRD-PARTY-REVIEW.md in the repository for the remaining distribution review.
+
+## Advanced components (1.1.0)
+
+Import the new components from the root or `nexora-glass-ui/core`. No new dependencies are needed.
+
+```tsx
+import { NexoraScope, GlassCard, GlassDataTable, GlassBadge, type GlassDataColumn } from 'nexora-glass-ui/core';
+import 'nexora-glass-ui/styles.css';
+
+type Project = {id: string; name: string; completion: number};
+const rows: Project[] = [{id:'1',name:'Atlas',completion:72}];
+const columns: GlassDataColumn<Project>[] = [
+  {id:'name',label:'Project',value:r=>r.name},
+  {id:'completion',label:'Completion',value:r=>r.completion,render:r=><GlassBadge>{r.completion}%</GlassBadge>}
+];
+
+export default function App() {
+  return <NexoraScope><GlassCard><GlassDataTable label="Projects" rows={rows} columns={columns} getRowId={r=>r.id} pageSize={10}/></GlassCard></NexoraScope>;
+}
+```
+
+- GlassDataTable: client-side search, stable sorting, pagination, native table semantics and focusable horizontal scrolling. Provide unique row and column IDs, at least one column, and pure scalar value accessors; custom renderers affect display, not sorting/search. Opt out per column with sortable:false or searchable:false. Intended for bounded local datasets, not virtualization or server-side querying. Search, navigation and empty-state labels are customizable; the result-count message is currently English.
+- GlassBadge: neutral, info, success, warning and error tones. Supply meaningful status text; never encode status by color alone.
+- GlassProgress: labeled native progress element with finite clamped values; defaults to max=100.
+- GlassAccordion: native details/summary; multiple items may remain open.
+- GlassTimeline: ordered events, optional time/dateTime and textual status.
+- GlassEmptyState: title, description and optional caller-provided action.
+
+See Storybook Components/AdvancedComponents for examples. Existing APIs remain unchanged.

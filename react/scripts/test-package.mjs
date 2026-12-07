@@ -65,7 +65,7 @@ try{
    await writeFile(join(target,'node-resolution.mts'),[
     "import { createElement } from 'react';",
     "import { GlassCard, type GlassCardProps, NexoraScope, type NexoraScopeProps } from 'nexora-glass-ui';",
-    "import { GlassInput, type GlassInputProps, type Toast } from 'nexora-glass-ui/core';",
+    "import { GlassInput, type GlassInputProps, type Toast, GlassDataTable, type GlassDataColumn, GlassBadge, GlassProgress, GlassAccordion, GlassTimeline, GlassEmptyState } from 'nexora-glass-ui/core';",
     "import { GlassChart, type DashboardLayout, defaultLayout } from 'nexora-glass-ui/layouts';",
     "import { themePresets, type ThemeDraft } from 'nexora-glass-ui/theme';",
     "const card: GlassCardProps = { variant: 'elevated' };",
@@ -74,6 +74,9 @@ try{
     "const layout: DashboardLayout = defaultLayout();",
     "const theme: ThemeDraft = themePresets.ocean;",
     "const toast: Toast = { id: '1', title: 'Ready', tone: 'success' };",
+    "const columns: GlassDataColumn<{id:string;count:number}>[] = [{id:'count',label:'Count',value:row=>row.count}];",
+    "const table = createElement(GlassDataTable<{id:string;count:number}>, {label:'Rows',rows:[{id:'1',count:1}],columns,getRowId:row=>row.id});",
+    "void [table,GlassBadge,GlassProgress,GlassAccordion,GlassTimeline,GlassEmptyState];",
     "void [createElement(NexoraScope, scope, createElement(GlassCard, card)), createElement(GlassInput, field), GlassChart, layout, theme, toast];"
    ].join('\n'));
    for(const mode of ['NodeNext','Node16']){
