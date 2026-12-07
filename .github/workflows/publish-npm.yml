@@ -1,0 +1,59 @@
+name: Nexora npm preflight (no publication)
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-npm.yml'
+      - 'react/scripts/verify-release-archive.mjs'
+      - 'react/package-template.json'
+      - 'react/PUBLISHING.md'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: react
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Unit tests and application build
+        run: |
+          npm test
+          npm run build
+          npm run test:budget
+      - name: Inventory licenses and check registry metadata
+        run: |
+          npm run check:licenses
+          npm run check:registry
+      - name: Build and verify distribution
+        run: |
+          npm run build:package
+          npm run test:api
+          npm run test:package
+      - name: Verify the exact tested tarball
+        run: node scripts/verify-release-archive.mjs
+      - name: Build Storybook for browser regression
+        run: npm run build-storybook
+      - name: Browser regression tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+      - name: Upload preflight evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexora-npm-preflight-${{ github.run_id }}
+          path: |
+            react/quality-reports/
+            react/test-results/
+          if-no-files-found: warn
