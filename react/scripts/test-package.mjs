@@ -16,7 +16,7 @@ const entries=new Set(packed.files.map(f=>f.path));
 for(const file of ['index.js','core.js','layouts.js','theme.js','styles.css','package.json','LICENSE','THIRD_PARTY_NOTICES.txt','types/library/index.d.ts','types/library/core.d.ts','types/library/layouts.d.ts','types/library/theme.d.ts','bin/create-nexora.mjs','templates/vite/src/main.tsx','templates/next/app/page.tsx'])assert.ok(entries.has(file),'Missing '+file);
 assert.ok(![...entries].some(f=>f.includes('.stories.')||f.includes('node_modules/')));
 const pkg=JSON.parse(await readFile(join(dist,'package.json'),'utf8'));
-assert.equal(pkg.private,true);assert.equal(pkg.license,'MIT');assert.ok(pkg.peerDependencies.react);assert.ok(pkg.peerDependencies['react-dom']);
+assert.equal(pkg.private,false);assert.equal(pkg.license,'MIT');assert.ok(pkg.peerDependencies.react);assert.ok(pkg.peerDependencies['react-dom']);
 const temp=await mkdtemp(join(tmpdir(),'nexora-consumer-'));
 try{
  for(const template of ['vite','next']){
@@ -41,6 +41,7 @@ try{
   const installed=join(target,'node_modules','nexora-glass-ui');
   const installedPkg=JSON.parse(await readFile(join(installed,'package.json'),'utf8'));
   assert.equal(installedPkg.license,'MIT');
+  assert.equal(installedPkg.private,false);
   assert.equal(await readFile(join(installed,'LICENSE'),'utf8'),await readFile(join(root,'..','LICENSE'),'utf8'),'Installed archive must preserve MIT license text');
   assert.equal(await readFile(join(installed,'THIRD_PARTY_NOTICES.txt'),'utf8'),await readFile(join(dist,'THIRD_PARTY_NOTICES.txt'),'utf8'),'Installed archive must preserve third-party notices');
   run(npm,['run','build'],target);

@@ -1,6 +1,6 @@
-# Nexora Glass UI — v1.0.0 private preview
+# Nexora Glass UI — v1.0.0 — unpublished distribution
 
-React 19, ESM-only, TypeScript declarations. Private local tarball preview, not published on npm. React and React DOM are peer dependencies. Nexora's original code is licensed under MIT (Copyright © 2026 Michel Hubert); the complete license accompanies the archive in LICENSE. Third-party components retain their respective licenses. The distribution remains private and has not been published to npm.
+React 19, ESM-only, TypeScript declarations. Local publishable tarball, not published on npm. React and React DOM are peer dependencies. Nexora's original code is licensed under MIT (Copyright © 2026 Michel Hubert); the complete license accompanies the archive in LICENSE. Third-party components retain their respective licenses. The distribution manifest sets private:false as approved by the owner; the development workspace retains private:true. This does not authorize or perform npm publication or staging.
 
 ## Build and install
 

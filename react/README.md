@@ -106,3 +106,6 @@ Root night token selectors now use :where(.nexora-scope).night, matching the sin
 
 ## v1.0.0 private release preparation
 The private distribution manifest now targets 1.0.0. The API contract is unchanged from the validated RC1. CI queries the public npm registry without authentication or publication and records the result in quality-reports/npm-registry.json. A missing public record does not guarantee availability. See RELEASE-NOTES.md and RELEASE-CHECKLIST.md. MIT was approved by the owner on 2026-12-07. The repository and private tarball include the complete MIT license, and CI verifies metadata and installed license text. No public release/tag or npm publication is authorized; the package remains private. Third-party notices still require review.
+
+## Distribution manifest approval
+The owner approved private:false for the npm distribution manifest. The development workspace retains private:true. CI verifies both settings and packs/tests the publishable tarball locally. No npm publish or staging operation, public tag/release or repository visibility change is authorized.
