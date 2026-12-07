@@ -23,6 +23,8 @@ permissions:
   contents: read
 jobs:
   verify:
+    outputs:
+      artifact-id: ${{ steps.verified-release.outputs.artifact-id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -61,6 +63,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run test:browser
       - name: Upload verified release input
+        id: verified-release
         uses: actions/upload-artifact@v4
         with:
           name: nexora-verified-release-${{ github.run_id }}-${{ github.run_attempt }}
@@ -103,7 +106,7 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@v4
         with:
-          name: nexora-verified-release-${{ github.run_id }}-${{ github.run_attempt }}
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           path: release-input
       - name: Validate exact release candidate and registry state
         env:
