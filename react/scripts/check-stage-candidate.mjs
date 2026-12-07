@@ -14,7 +14,7 @@ export function validateRegistry(metadata,version) {
  assert.ok(metadata.versions && typeof metadata.versions==='object' && !Array.isArray(metadata.versions),'Missing versions');
  assert.ok(!Object.hasOwn(metadata.versions,version),'Version already published; bump the release version first');
 }
-export async function validateCandidate(dir,version,fetcher=fetch) {
+export async function validateArchive(dir,version) {
  validateVersion(version);
  const filename='nexora-glass-ui-'+version+'.tgz';
  const report=JSON.parse(await readFile(join(dir,'release-preflight.json'),'utf8'));
@@ -34,10 +34,14 @@ export async function validateCandidate(dir,version,fetcher=fetch) {
  assert.equal(manifest.private,false);
  assert.equal(manifest.license,'MIT');
  assert.equal(manifest.repository.url,'git+https://github.com/hubertmichel/nexora-glass-ui.git');
+ return {name:manifest.name,version,sha256:report.sha256,archive:filename};
+}
+export async function validateCandidate(dir,version,fetcher=fetch) {
+ const candidate=await validateArchive(dir,version);
  const response=await fetcher('https://registry.npmjs.org/nexora-glass-ui',{signal:AbortSignal.timeout(15000),headers:{accept:'application/json','cache-control':'no-cache'}});
  assert.ok(response.ok,'Registry check failed; staging blocked (HTTP '+response.status+')');
  validateRegistry(await response.json(),version);
- return {name:manifest.name,version,sha256:report.sha256,archive:filename};
+ return candidate;
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
  const [dir,version]=process.argv.slice(2);
