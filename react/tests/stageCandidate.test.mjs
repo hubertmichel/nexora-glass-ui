@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateVersion,validateRegistry,validateCandidate } from '../scripts/check-stage-candidate.mjs';
+import { validateVersion,validateRegistry,validateCandidate,validateArchive } from '../scripts/check-stage-candidate.mjs';
 import { mkdtemp,mkdir,writeFile,readFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,6 +30,7 @@ test('staging checks verified archive, registry and exact version',async()=>{
  const path=join(dir,'release-preflight.json');
  await writeFile(path,JSON.stringify(report));
  const registry=async()=>({ok:true,json:async()=>({name,versions:{'1.0.0':{}}})});
+ assert.equal((await validateArchive(dir,version)).sha256,sha256);
  assert.equal((await validateCandidate(dir,version,registry)).sha256,sha256);
  await assert.rejects(validateCandidate(dir,version,async()=>({ok:false,status:503})),/Registry check failed/);
  await assert.rejects(validateCandidate(dir,version,async()=>({ok:true,json:async()=>({name,versions:{[version]:{}}})})),/already published/);
