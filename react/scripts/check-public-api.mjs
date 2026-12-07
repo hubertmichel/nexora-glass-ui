@@ -15,7 +15,8 @@ for(const [entry,keys] of Object.entries(expected)){
 }
 assert.deepEqual(Object.keys(root).sort(),Object.values(expected).flat().sort());
 const manifest=JSON.parse(await readFile('package-dist/package.json','utf8'));
-assert.equal(manifest.private,true,'Private release preparation must not be publishable');
+assert.equal(manifest.private,false,'Distribution manifest must be publishable');
+assert.equal(JSON.parse(await readFile('package.json','utf8')).private,true,'Development workspace must remain private');
 assert.equal(manifest.version,'1.0.0');
 assert.equal(manifest.license,'MIT');
 assert.equal(await readFile('package-dist/LICENSE','utf8'),await readFile('../LICENSE','utf8'),'Distribution must preserve the repository license');

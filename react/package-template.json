@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Nexora Liquid Glass-inspired React component library",
   "type": "module",
-  "private": true,
+  "private": false,
   "module": "./index.js",
   "types": "./types/library/index.d.ts",
   "exports": {

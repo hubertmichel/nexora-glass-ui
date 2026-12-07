@@ -38,4 +38,4 @@ Tester l'ouverture/fermeture de la sidebar, le sous-menu Projects, le passage au
 
 ## Licence
 
-Nexora UI Kit est placé sous licence [MIT](LICENSE), copyright © 2026 Michel Hubert. Les composants et dépendances tiers conservent leurs licences respectives. Le package npm reste privé et n'est pas publié sur le registre.
+Nexora UI Kit est placé sous licence [MIT](LICENSE), copyright © 2026 Michel Hubert. Les composants et dépendances tiers conservent leurs licences respectives. Le package distribuable utilise `private: false` et n'est pas publié sur le registre. Le workspace de développement reste privé. Aucune publication ou mise en staging n'est autorisée par ce changement.
