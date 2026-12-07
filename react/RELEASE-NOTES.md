@@ -1,13 +1,15 @@
-# Nexora UI Kit 1.0.0 — proposed release notes
+# Nexora UI Kit — release notes
 
-Nexora is a React 19 UI library inspired by Liquid Glass, with accessible controls, responsive layouts and configurable design tokens.
+## 1.0.1 — Developer Experience & Trusted Publishing (candidate)
 
-- Core: sidebar, cards, buttons, inputs, dropdowns, tabs, dialogs, command palette, toast notifications.
-- Layouts: charts, widgets, dashboard builder, split views and nested navigation.
-- Theme: configurable presets, CSS and JSON exports, scoped light/night appearance, reduced effects.
-- Integration: ESM exports, TypeScript declarations, React peer dependencies, Vite and Next.js templates and local create-nexora CLI.
-- Quality: unit and browser regression coverage, axe-core structural checks, gzip budgets, package and independent consumer validation.
+- npm-first installation docs, React quick start and Vite/Next.js guidance.
+- create-nexora supports registry mode without a local tarball, pinning the exact installed version; existing --package mode is preserved.
+- Package homepage and discovery keywords.
+- Stage-only OIDC workflow with explicit main-branch authorization, verified artifact ID, SHA-256 and existing-version guard. Human 2FA approval remains mandatory.
+- No changes to the public React component API or stylesheet.
 
-Migration from v0.9: wrap library components in NexoraScope; import the scoped stylesheet once. Custom theme exports must follow the package stylesheet. The library scope does not isolate incoming host CSS.
+Before release: review CI, complete manual review, configure the GitHub environment and npm Trusted Publisher, stage the exact verified tarball, review and approve with 2FA. The candidate is not yet published.
 
-Status: unpublished distribution preparation; the owner approved private:false for the distributable package. The version number is proposed; no public tag, release or npm publication has been made. The owner approved MIT on 2026-12-07; LICENSE and SPDX metadata accompany the distributable package. Third-party notices, manual accessibility checks, registry ownership and explicit public-distribution approval remain prerequisites.
+## 1.0.0 — First Stable Release (2026-12-07)
+
+React 19, ESM-only typed UI kit: core controls, overlays, dashboard layouts, Theme Builder, scoped CSS, Vite/Next templates and MIT license. Published on npm by the maintainer after staging. GitHub release v1.0.0 points to da23ab7504d900285492fc1368121a0e2564c5bb. 

@@ -1,41 +1,54 @@
-# Nexora — Frosted Glass UI
+# Nexora UI Kit
 
-Version 0.1.0 · Prototype autonome HTML/CSS/JavaScript, sans dépendance ni backend.
+Liquid Glass-inspired React 19 components · TypeScript · MIT
 
-## Démarrage
+[![npm version](https://img.shields.io/npm/v/nexora-glass-ui)](https://www.npmjs.com/package/nexora-glass-ui)
 
-Ouvrir `index.html` dans un navigateur moderne, ou lancer un serveur local :
+[Live demo](https://hubertmichel.github.io/nexora-glass-ui/) · [Storybook](https://hubertmichel.github.io/nexora-glass-ui/storybook/) · [npm](https://www.npmjs.com/package/nexora-glass-ui)
+
+## Install
+
+In a React 19 application with Node.js 22.12 or newer:
 
 ```sh
-python -m http.server 8000
+npm install nexora-glass-ui
 ```
 
-Puis ouvrir http://localhost:8000. Aucun build ni installation npm nécessaire.
+```tsx
+import { NexoraScope, GlassCard, GlassButton } from 'nexora-glass-ui/core';
+import 'nexora-glass-ui/styles.css';
 
-## Fonctionnalités
+export default function App() {
+  return (
+    <NexoraScope theme="light">
+      <GlassCard variant="elevated">
+        <h1>Welcome to Nexora</h1>
+        <GlassButton variant="primary">Get started</GlassButton>
+      </GlassCard>
+    </NexoraScope>
+  );
+}
+```
 
-- Sidebar extensible et rétractable, navigation avec transitions latérales.
-- Sous-menu Projects animé ; filtrage des projets.
-- Messages interactifs et compteur de non-lus.
-- Mode nuit, préférence système au premier lancement et sauvegarde locale du thème.
-- Responsive, navigation clavier, ARIA, prise en compte de `prefers-reduced-motion`.
-- Données fictives ; pas de connexion à un service externe.
+## Features
 
-## Sources
+- Frosted glass components, motion, light/night themes and reduced effects.
+- Forms, dialogs, command palette, toasts, widgets and dashboard builder.
+- Theme Builder with CSS and JSON exports.
+- ESM and typed exports for core, layouts and themes; scoped CSS.
+- Independent Vite and Next.js consumer builds and Chromium regression tests.
 
-- `index.html` : structure, vues et icônes SVG.
-- `css/styles.css` : design tokens, verre dépoli, responsive et animations.
-- `js/app.js` : état et interactions.
+Use the explicit NexoraScope wrapper. Scoped CSS prevents outgoing library style leakage, not incoming host styles; portal toasts use separate base theme scopes. React and React DOM 19 are peers; no CommonJS support.
 
-## GitHub Pages
+## Documentation
 
-Dans Settings → Pages, choisir Deploy from a branch, `main`, `/ (root)`, puis Save.
-Le site est statique ; aucun secret ou service distant n'est nécessaire.
+- [Installation, CLI, Vite and Next.js](react/PACKAGE.md)
+- [Development and version history](react/README.md)
+- [Release notes](react/RELEASE-NOTES.md)
+- [Maintainer publishing runbook](react/PUBLISHING.md)
 
-## Vérifications manuelles
+The initial 1.0.0 release was published on 2026-12-07. The repository is private; public consumers can use the npm package and live demo. The original standalone HTML/CSS/JS prototype remains at the root and is archived on Pages under /v0.1/.
 
-Tester l'ouverture/fermeture de la sidebar, le sous-menu Projects, le passage aux Messages, la lecture des trois messages, le changement de thème puis le rechargement, le clavier et le mode de mouvement réduit, sur ordinateur et mobile. Les messages reviennent à leur état initial au rechargement.
+## License
 
-## Licence
-
-Nexora UI Kit est placé sous licence [MIT](LICENSE), copyright © 2026 Michel Hubert. Les composants et dépendances tiers conservent leurs licences respectives. Le package distribuable utilise `private: false` et n'est pas publié sur le registre. Le workspace de développement reste privé. Aucune publication ou mise en staging n'est autorisée par ce changement.
+[MIT](LICENSE) — Copyright © 2026 Michel Hubert. Third-party dependencies retain their respective licenses.

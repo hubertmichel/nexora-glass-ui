@@ -1,4 +1,4 @@
-# Nexora Glass UI — v1.0.0-rc.1
+# Nexora UI Kit — development and version history
 React 19 · TypeScript · Vite · Tailwind CSS 4. The v0.1 static demo remains at the repository root.
 ## Run
 Node.js 22.12+; from the repository root:
@@ -10,7 +10,10 @@ npm test
 npm run build
 npm run preview
 ```
-The first install creates package-lock.json; commit it before changing CI to npm ci.
+Install generates package-lock.json locally; this repository does not yet track a lockfile. CI uses npm install.
+## Current release
+The 1.0.0 stable version is published on npm. This branch prepares 1.0.1 (Developer Experience & Trusted Publishing). See PACKAGE.md for consumer setup. The older version-specific sections below record historical states, not the current publication status.
+
 ## Architecture
 - `src/components/Sidebar.tsx`: controlled sidebar, typed props, project accordion and theme switch.
 - `src/components/Glass.tsx`: reusable GlassCard, StatCard, Avatar, GlassButton and PageHeading.
@@ -19,7 +22,7 @@ The first install creates package-lock.json; commit it before changing CI to npm
 - `src/useTheme.ts`: persisted local theme.
 - `src/styles.css`: Tailwind and existing glass design tokens, responsive rules, reduced motion.
 ## GitHub Pages
-GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds v1.0 RC1 at the site root, pinned v0.9 at /v0.9/, pinned v0.8 at /v0.8/, pinned v0.7 at /v0.7/, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
+GitHub Pages is already configured for GitHub Actions. After PR validation and merge, the workflow builds the current development version at the site root, pinned v0.9 at /v0.9/, pinned v0.8 at /v0.8/, pinned v0.7 at /v0.7/, pinned v0.6.1 at /v0.6/, pinned v0.5.2 at /v0.5/, pinned v0.4.1 at /v0.4.1/, original v0.4 at /v0.4/, Storybook at /storybook/, pinned v0.3 at /v0.3/, pinned v0.2 at /v0.2/, and static v0.1 at /v0.1/. Subsequent main pushes deploy automatically. No secrets or backend are necessary; demo data is fictional. Do not select branch publishing for the React build.
 ## Manual checks
 Desktop and mobile: expand/collapse, Escape, fold Projects, filter a project, open messages and verify unread counter, change theme and reload, tab through controls, verify reduced-motion preference. Check Safari and Chromium. Unit tests cover the state reducer, not browser rendering.
 
@@ -109,3 +112,6 @@ The private distribution manifest now targets 1.0.0. The API contract is unchang
 
 ## Distribution manifest approval
 The owner approved private:false for the npm distribution manifest. The development workspace retains private:true. CI verifies both settings and packs/tests the publishable tarball locally. No npm publish or staging operation, public tag/release or repository visibility change is authorized.
+
+## v1.0.1 — Developer Experience & Trusted Publishing
+Registry-mode create-nexora scaffolding pins the installed package version; local tarball mode remains available. The packed archive is still installed and compiled in independent Vite/Next consumers. Updated npm-first docs and stage-only OIDC release workflow. The new npm version is not yet published; the initial v1.0.0 remains unchanged.

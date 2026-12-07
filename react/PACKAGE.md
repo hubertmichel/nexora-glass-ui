@@ -1,8 +1,18 @@
-# Nexora Glass UI — v1.0.0 — unpublished distribution
+# Nexora UI Kit — React Liquid Glass components
 
-React 19, ESM-only, TypeScript declarations. Local publishable tarball, not published on npm. React and React DOM are peer dependencies. Nexora's original code is licensed under MIT (Copyright © 2026 Michel Hubert); the complete license accompanies the archive in LICENSE. Third-party components retain their respective licenses. The distribution manifest sets private:false as approved by the owner; the development workspace retains private:true. This does not authorize or perform npm publication or staging.
+React 19, ESM-only, TypeScript declarations. Available on npm starting with 1.0.0. React and React DOM are peer dependencies. Nexora's original code is licensed under MIT (Copyright © 2026 Michel Hubert); the complete license accompanies the archive in LICENSE. Third-party components retain their respective licenses. The distribution manifest sets private:false as approved by the owner; the development workspace retains private:true. See the repository publishing runbook for release controls.
 
-## Build and install
+## Install from npm
+
+In an existing React 19 app (Node.js 22.12+; Next.js 16 requires its own compatible Node version):
+
+```sh
+npm install nexora-glass-ui
+```
+
+React and React DOM 19 must be present in the host app. Vite users can import the stylesheet in `src/main.tsx` or `App.tsx`. Next.js App Router users should import it in `app/layout.tsx` and put state, effects and event handlers in a file marked `"use client"`.
+
+## Local development / offline installation
 
 From the repository's react directory:
 
@@ -11,7 +21,7 @@ npm install
 npm run build:package
 npm pack ./package-dist
 # In an existing React 19 project:
-npm install /absolute/path/to/nexora-glass-ui-1.0.0.tgz
+npm install /absolute/path/to/nexora-glass-ui-<version>.tgz
 ```
 
 ```tsx
@@ -27,22 +37,31 @@ The root entry exports all public APIs. Subpaths /core, /layouts and /theme prov
 
 ## Create a standalone app
 
-After extracting the packed library or installing it in a tools project, run:
+Starting with version 1.0.1, the CLI can scaffold directly from npm (use after that version is published):
 
 ```sh
-npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-1.0.0.tgz --template vite
+npx --package nexora-glass-ui@1.0.1 create-nexora ./my-app --template vite
 cd my-app
 npm install
 npm run dev
 ```
 
-Use --template next for Next.js App Router. The CLI copies the tarball bytes into the generated project, including when the source is a symbolic link, refuses a nonempty destination, and does not install dependencies automatically. Next imports global CSS in app/layout.tsx, and interactive handlers belong in client components. The library emits "use client" boundaries. SSR support is limited to render-safe components; browser-dependent effects run after hydration.
+Use `--template next` for Next.js. The generated manifest pins the exact installed Nexora version. No dependencies are installed by the scaffolding command itself. For pre-release testing or offline/local archive usage, the existing explicit archive mode still works:
+
+```sh
+npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-<version>.tgz --template vite
+cd my-app
+npm install
+npm run dev
+```
+
+Use --template next for Next.js App Router. In archive mode the CLI copies the tarball bytes into the generated project, including when the source is a symbolic link, refuses a nonempty destination, and does not install dependencies automatically. Next imports global CSS in app/layout.tsx, and interactive handlers belong in client components. The library emits "use client" boundaries. SSR support is limited to render-safe components; browser-dependent effects run after hydration.
 
 ## Verification
 
 Run npm run build:package and npm run test:package. The latter packs the actual artifact, verifies its files, scaffolds independent Vite and Next.js projects in a temporary directory, installs the tarball, compiles both, typechecks the installed declarations with NodeNext and Node16 (skipLibCheck disabled), verifies symlink-safe scaffolding and relocation, and verifies Node ESM imports and server rendering. CI stores the tarball and quality reports. Run npm run test:api after the package build to verify public export names and root/subpath identity. Browser tests also exercise the compiled installed Vite consumer alongside unrelated host elements. See RELEASE-CHECKLIST.md in the repository for the publication gates. The existing source-based Playground snippet remains intended for the monorepo; use the imports above in external applications.
 
-No npm registry publication or CommonJS support is included in this preview.
+ESM only; CommonJS is not supported. Registry-mode scaffolding is tested before publication; actual registry installation of a new version is verified after publication.
 
 ## API map
 | Entry | Main exports |

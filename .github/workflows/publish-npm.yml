@@ -108,6 +108,9 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           path: release-input
+      - name: Check runtime supports staged publishing
+        run: |
+          node -e 'const [major,minor]=process.argv[1].split(".").map(Number); if(major<11||(major===11&&minor<15)) process.exit(1)' "$(npm --version)"
       - name: Validate exact release candidate and registry state
         env:
           REQUESTED_VERSION: ${{ inputs.version }}
