@@ -22,3 +22,6 @@
 - The versioned private artifact and proposed release notes are prepared; the API contract checks private:true and version 1.0.0.
 - CI records an unauthenticated registry lookup via npm run check:registry. A 404 only means no public entry was found. If the registry is unavailable, the result is unknown, not available.
 - No publish workflow is enabled. No license is selected. Keep private:true until the owner explicitly approves the final name, license, public distribution, and registry publishing configuration.
+
+## Publishing runbook
+See PUBLISHING.md for the approval and identity gates. The private package smoke report includes the SHA-256 of the tested tarball; verify it after downloading. The approved publishable artifact must be rebuilt and retested.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,6 +11,7 @@ const run=(cmd,args,cwd)=>execFileSync(cmd,args,{cwd,stdio:'inherit',env:{...pro
 const packed=JSON.parse(execFileSync(npm,['pack','--json','--pack-destination',report],{cwd:dist,encoding:'utf8'}))[0];
 assert.ok(packed.filename);
 const archive=join(report,packed.filename);
+const sha256=createHash('sha256').update(await readFile(archive)).digest('hex');
 const entries=new Set(packed.files.map(f=>f.path));
 for(const file of ['index.js','core.js','layouts.js','theme.js','styles.css','package.json','types/library/index.d.ts','types/library/core.d.ts','types/library/layouts.d.ts','types/library/theme.d.ts','bin/create-nexora.mjs','templates/vite/src/main.tsx','templates/next/app/page.tsx'])assert.ok(entries.has(file),'Missing '+file);
 assert.ok(![...entries].some(f=>f.includes('.stories.')||f.includes('node_modules/')));
@@ -63,5 +65,5 @@ try{
    await cp(join(target,'dist'),consumerDist,{recursive:true});
   }
  }
- await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,checks:['tarball contents','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
+ await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,sha256,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,checks:['tarball contents','React peers','CLI non-overwrite','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
 }finally{await rm(temp,{recursive:true,force:true});}
