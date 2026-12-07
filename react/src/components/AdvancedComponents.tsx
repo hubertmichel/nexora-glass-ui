@@ -14,7 +14,7 @@ export function GlassProgress({label, value, max = 100}: GlassProgressProps) {
   const id = useId(), progress = normalizeProgress(value, max);
   return <div className="glass-progress">
     <div className="glass-progress-heading"><label htmlFor={id}>{label}</label><span aria-hidden="true">{progress.percent}%</span></div>
-    <progress id={id} value={progress.value} max={progress.max}/>
+    <progress id={id} aria-label={label} value={progress.value} max={progress.max}/>
   </div>;
 }
 

@@ -34,7 +34,11 @@ test('native accordion works with keyboard and progress exposes value',async({pa
  await expect(page.getByText('Tests and package integrity.')).toBeVisible();
  await summary.press('Space');
  await expect(page.getByText('Tests and package integrity.')).not.toBeVisible();
- await expect(page.getByRole('progressbar',{name:'Release readiness'})).toHaveAttribute('value','75');
+ const progress=page.getByRole('progressbar',{name:'Release readiness',exact:true});
+ await expect(progress).toHaveAccessibleName('Release readiness');
+ await expect(progress).toHaveAttribute('value','75');
+ await expect(progress).toHaveAttribute('max','100');
+ await expect(page.getByRole('progressbar',{name:'Atlas completion',exact:true})).toHaveAttribute('value','72');
  await expect(page.getByRole('list',{name:'Deployment history'})).toContainText('Pending');
 });
 test('narrow table scrolls within its own keyboard-focusable region',async({page})=>{
