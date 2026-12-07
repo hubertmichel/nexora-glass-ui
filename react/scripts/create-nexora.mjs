@@ -6,6 +6,7 @@ const here=dirname(fileURLToPath(import.meta.url));
 const root=resolve(here,'..');
 const args=process.argv.slice(2);
 if(args.includes('--help')||args.includes('-h')||!args.length){console.log('Usage: create-nexora <directory> [--template vite|next] [--package <local-tarball>]\nWithout --package, generated projects use the exact installed Nexora version from npm.');process.exit(0);}
+if(args[0].startsWith('-')){console.error('A target directory is required before options.');process.exit(1);}
 const target=resolve(args[0]);
 const option=(name)=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
 const template=option('--template')??'vite';

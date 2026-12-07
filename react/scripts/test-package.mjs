@@ -29,6 +29,10 @@ try{
   const duplicate=spawnSync(process.execPath,[join(dist,'bin/create-nexora.mjs'),target,'--template',template],{encoding:'utf8'});
   assert.equal(duplicate.status,1);assert.match(duplicate.stderr,/must be empty/);
  }
+ const missingTarget=spawnSync(process.execPath,[join(dist,'bin/create-nexora.mjs'),'--template','next'],{cwd:temp,encoding:'utf8'});
+ assert.equal(missingTarget.status,1);
+ assert.match(missingTarget.stderr,/target directory is required/);
+ assert.ok(!(await readdir(temp)).includes('--template'),'No scaffold may be created without a target');
  const malformed=spawnSync(process.execPath,[join(dist,'bin/create-nexora.mjs'),join(temp,'invalid'),'--package'],{encoding:'utf8'});
  assert.equal(malformed.status,1);
  for(const template of ['vite','next']){
@@ -83,5 +87,5 @@ try{
    await cp(join(target,'dist'),consumerDist,{recursive:true});
   }
  }
- await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,sha256,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,license:pkg.license,checks:['tarball contents','MIT license metadata and installed license text','third-party notices included and preserved','React peers','CLI non-overwrite','Registry CLI pins exact version for Vite and Next without copying a tarball','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
+ await writeFile(join(report,'package-smoke.json'),JSON.stringify({archive:packed.filename,sha256,bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.length,license:pkg.license,checks:['tarball contents','MIT license metadata and installed license text','third-party notices included and preserved','React peers','CLI non-overwrite and required target directory','Registry CLI pins exact version for Vite and Next without copying a tarball','CLI symlink dereference and relocated project','Vite build and types','NodeNext and Node16 declaration typechecks','Node ESM and server render','Next.js production build','installed Vite consumer for browser isolation checks']},null,2));
 }finally{await rm(temp,{recursive:true,force:true});}
