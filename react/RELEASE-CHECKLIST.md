@@ -32,3 +32,6 @@ CI generates dependency-licenses.json and bundled-licenses.json and packages THI
 ## Read-only npm preflight
 - Run the Nexora npm preflight workflow on the approved ref; review release-preflight.json and the archived evidence. The workflow verifies the exact tested archive, SHA-256, metadata and notices, without registry-write permissions or OIDC credentials.
 - Registry availability is informational, not proof of ownership. Initial staging of a new package creates a public placeholder and must be separately authorized. Manual reviews and trusted-publisher configuration remain pending.
+
+## Subsequent releases
+The initial version 1.0.0 was accepted by the owner (issue #18), published via npm staging and released on GitHub on 2026-12-07. The preceding sections record initial-release preparation. See PUBLISHING.md for the current stage-only workflow. Bump both version manifests, review the new release, run preflight and explicitly authorize staging on main. Never reuse 1.0.0. npm Trusted Publisher settings and actual OIDC staging still require verification. The npm 2FA approval remains separate.

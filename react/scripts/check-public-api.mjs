@@ -17,7 +17,11 @@ assert.deepEqual(Object.keys(root).sort(),Object.values(expected).flat().sort())
 const manifest=JSON.parse(await readFile('package-dist/package.json','utf8'));
 assert.equal(manifest.private,false,'Distribution manifest must be publishable');
 assert.equal(JSON.parse(await readFile('package.json','utf8')).private,true,'Development workspace must remain private');
-assert.equal(manifest.version,'1.0.0');
+const template=JSON.parse(await readFile('package-template.json','utf8'));
+const workspace=JSON.parse(await readFile('package.json','utf8'));
+assert.equal(manifest.version,template.version);
+assert.equal(manifest.version,workspace.version);
+assert.match(manifest.version,/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 assert.equal(manifest.license,'MIT');
 assert.equal(await readFile('package-dist/LICENSE','utf8'),await readFile('../LICENSE','utf8'),'Distribution must preserve the repository license');
 await mkdir('quality-reports',{recursive:true});
