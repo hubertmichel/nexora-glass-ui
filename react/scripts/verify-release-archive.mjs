@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { readFile,writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const reportDir='quality-reports';
+const expected=JSON.parse(await readFile('package-template.json','utf8'));
+const workspace=JSON.parse(await readFile('package.json','utf8'));
+const smoke=JSON.parse(await readFile(join(reportDir,'package-smoke.json'),'utf8'));
+assert.equal(expected.name,'nexora-glass-ui');
+assert.equal(workspace.private,true);
+assert.equal(expected.private,false);
+assert.equal(expected.version,workspace.version);
+assert.equal(expected.license,'MIT');
+const filename=expected.name+'-'+expected.version+'.tgz';
+assert.equal(smoke.archive,filename);
+const archive=join(reportDir,filename);
+const bytes=await readFile(archive);
+const sha256=createHash('sha256').update(bytes).digest('hex');
+assert.equal(sha256,smoke.sha256,'Archive differs from the tested artifact');
+assert.equal(bytes.length,smoke.bytes);
+const list=execFileSync('tar',['-tzf',archive],{encoding:'utf8'}).trim().split('\n');
+const entry=name=>{
+ const path='package/'+name;
+ assert.equal(list.filter(x=>x===path).length,1,'Missing or duplicate entry: '+path);
+ return execFileSync('tar',['-xOzf',archive,path],{maxBuffer:10*1024*1024});
+};
+const manifest=JSON.parse(entry('package.json').toString('utf8'));
+assert.deepEqual(manifest,expected,'Packed manifest differs from approved template');
+assert.deepEqual(entry('LICENSE'),await readFile('../LICENSE'));
+assert.deepEqual(entry('THIRD_PARTY_NOTICES.txt'),await readFile('package-dist/THIRD_PARTY_NOTICES.txt'));
+const registry=JSON.parse(await readFile(join(reportDir,'npm-registry.json'),'utf8'));
+assert.equal(registry.name,expected.name);
+assert.equal(registry.version,expected.version);
+const report={archive:filename,sha256,bytes:bytes.length,name:manifest.name,version:manifest.version,private:manifest.private,license:manifest.license,registry,publicationAuthorized:false,stagingAuthorized:false,manualReviewsPending:true};
+await writeFile(join(reportDir,'release-preflight.json'),JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify(report,null,2));

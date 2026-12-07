@@ -28,3 +28,7 @@ See PUBLISHING.md for the approval and identity gates. The package smoke report 
 
 ## Evidence for remaining reviews
 CI generates dependency-licenses.json and bundled-licenses.json and packages THIRD_PARTY_NOTICES.txt. Review these reports and generated/virtual modules, CSS/assets and license terms using THIRD-PARTY-REVIEW.md; review is not yet signed off. Record actual manual checks using ACCESSIBILITY-MANUAL.md; none is marked as passed. Publication remains prohibited until approved.
+
+## Read-only npm preflight
+- Run the Nexora npm preflight workflow on the approved ref; review release-preflight.json and the archived evidence. The workflow verifies the exact tested archive, SHA-256, metadata and notices, without registry-write permissions or OIDC credentials.
+- Registry availability is informational, not proof of ownership. Initial staging of a new package creates a public placeholder and must be separately authorized. Manual reviews and trusted-publisher configuration remain pending.
