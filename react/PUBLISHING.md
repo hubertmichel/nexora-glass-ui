@@ -1,12 +1,26 @@
-# Nexora UI Kit 1.0.0 — proposed public publishing runbook
+# Nexora UI Kit — stage-only Trusted Publishing
 
-The workflow publish-npm.yml is a read-only preflight, not a publishing workflow. It runs manually or on related pull requests, builds and tests the distribution, verifies the exact tested tarball and uploads evidence. It has no npm credentials, OIDC grant or registry-write command. The distribution manifest sets private:false, as explicitly approved; the development workspace remains private. No publication or staging is authorized.
+Version 1.0.0 was published manually with npm staging and owner 2FA approval on 2026-12-07; GitHub release v1.0.0 points to da23ab7504d900285492fc1368121a0e2564c5bb. Keep the existing release immutable.
 
-1. MIT was explicitly approved by the owner on 2026-12-07. Obtain explicit owner approval of the final npm name, third-party notices and public distribution. Record manual Safari, physical mobile and assistive-technology validation.
-2. Review the CI registry report. A 404 is not a reservation or guarantee of availability. If the package exists, verify ownership and write permissions before proceeding. An inconclusive network result requires another check.
-3. Download the validated unpublished archive and compare its SHA-256 with package-smoke.json. The distribution is now publishable, but do not publish or stage it without separate explicit approval. Retain the approved MIT license and required third-party notices; rebuild and retest if the artifact changes. Keep the application workspace private.
-4. The owner has created and secured the npm account. For a new name, initial staging creates a publicly visible 0.0.0-stage placeholder; even this requires separate explicit approval. Staging requires npm >=11.15.0 and Node >=22.14.0. See https://docs.npmjs.com/staged-publishing/. See https://docs.npmjs.com/trusted-publishers/ and https://docs.npmjs.com/cli/commands/npm-trust/. Existing-package ownership is required for npm trust commands.
-5. For future Trusted Publishing, use the exact repository hubertmichel/nexora-glass-ui and a reviewed workflow (publish-npm.yml, currently validation only) with a protected npm-production environment, where available. After initial ownership is established and a separate authorized publishing change is reviewed, configure the exact workflow and environment. Select stage-only permissions, not direct publish or dist-tag management. New trust connections expire if the first successful publish is not completed within two days; do not create one prematurely. npm currently requires Node >=22.14 and npm >=11.5.1 for trusted publishing. Limit id-token:write to the authorized publish job on GitHub-hosted runners; do not store long-lived publish tokens. Do not claim automatic provenance for this private repository.
-6. Only after approval and validation of the publishable artifact, create the approved version tag and GitHub release and publish using the authorized registry identity. Verify the npm version/dist-tag and install in a clean consumer before announcing the launch.
+## Configure after this workflow is merged and a new release is ready
 
-No public release, tag, repository visibility change, staging or npm publication is performed by this branch. A future change granting OIDC or registry-write permissions requires explicit approval.
+On npmjs.com, open nexora-glass-ui > Settings > Trusted publishing. Choose GitHub Actions:
+- Organization or user: hubertmichel
+- Repository: nexora-glass-ui
+- Workflow filename: publish-npm.yml
+- Environment: npm-production
+- Allow staging only. Do not allow direct publication or dist-tag management.
+
+In GitHub Settings > Environments create npm-production and restrict deployments to main, where the repository plan supports this. Enable required reviewers if available. A private repo may not support all protection rules; do not assume a GitHub approval gate exists. The npm stage approval with 2FA is mandatory regardless.
+
+Create the npm trust only when ready to stage and approve the next actual release. New trust connections expire after two days without a first successful publish. Verify the setup by completing the next intended release, not by republishing 1.0.0. After verification, restrict token-based publishing access in npm settings. Never store npm access tokens in GitHub.
+
+## Release procedure
+
+1. Review and approve the changes and exact new stable version. Bump both package.json (workspace) and package-template.json (distribution); keep workspace private:true, distribution private:false, MIT license and notices.
+2. Run Nexora npm release preflight and staging on main with stage=false (default), no registry writes. Review the tests, license evidence and checksum. Complete manual and rights reviews as appropriate.
+3. When staging the specific release is approved, run the workflow on main with stage=true and the exact new version. The build job has read-only permissions. The separate staging job receives the exact verified tarball from the successful build, checks checksum, package metadata and registry state, and uses short-lived OIDC credentials. The job cannot run on pull requests, pushes, tags or other branches. Registry errors and published versions fail closed.
+4. Review the stage ID, version, tag and archive using your authenticated npm account. Approve with 2FA only when ready. Create the tag and release pointing to the exact reviewed source commit. Verify the registry version and install the actual package in a clean consumer.
+5. The workflow never calls direct npm publish, never approves a stage, and never modifies dist-tags independently. The intended stage uses latest only upon maintainer approval. No automatic provenance claim: the GitHub repository is private.
+
+Docs: https://docs.npmjs.com/trusted-publishers/ and https://docs.npmjs.com/staged-publishing/.

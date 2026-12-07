@@ -1,11 +1,22 @@
-name: Nexora npm preflight (no publication)
+name: Nexora npm release preflight and staging
 on:
   workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Explicitly authorize staging (never direct publication)'
+        type: boolean
+        default: false
+      version:
+        description: 'Exact new stable version to stage, e.g. 1.0.1'
+        type: string
+        required: false
   pull_request:
     branches: [main]
     paths:
       - '.github/workflows/publish-npm.yml'
       - 'react/scripts/verify-release-archive.mjs'
+      - 'react/scripts/check-stage-candidate.mjs'
+      - 'react/tests/stageCandidate.test.mjs'
       - 'react/package-template.json'
       - 'react/PUBLISHING.md'
 permissions:
@@ -21,9 +32,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
+          package-manager-cache: false
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Unit tests and application build
@@ -48,6 +60,14 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:browser
+      - name: Upload verified release input
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-verified-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            react/quality-reports/*.tgz
+            react/quality-reports/release-preflight.json
+          if-no-files-found: error
       - name: Upload preflight evidence
         uses: actions/upload-artifact@v4
         if: always()
@@ -57,3 +77,42 @@ jobs:
             react/quality-reports/
             react/test-results/
           if-no-files-found: warn
+  stage:
+    # No PR, push, tag, or default manual run can obtain staging authority.
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == true && github.ref == 'refs/heads/main' && github.repository == 'hubertmichel/nexora-glass-ui'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-production
+    concurrency:
+      group: nexora-npm-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: react/scripts/check-stage-candidate.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexora-verified-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-input
+      - name: Validate exact release candidate and registry state
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          node react/scripts/check-stage-candidate.mjs release-input "$REQUESTED_VERSION"
+      - name: Stage verified archive with OIDC only
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+          NPM_CONFIG_PROVENANCE: 'false'
+        run: |
+          npm stage publish "./release-input/nexora-glass-ui-${REQUESTED_VERSION}.tgz" --registry https://registry.npmjs.org --access public --tag latest --ignore-scripts
