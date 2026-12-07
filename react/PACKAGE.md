@@ -1,4 +1,4 @@
-# Nexora Glass UI — v1.0.0-rc.1
+# Nexora Glass UI — v1.0.0 private preview
 
 React 19, ESM-only, TypeScript declarations. Private local tarball preview, not published on npm. React and React DOM are peer dependencies. No public licensing grant is made by this preview.
 
@@ -11,7 +11,7 @@ npm install
 npm run build:package
 npm pack ./package-dist
 # In an existing React 19 project:
-npm install /absolute/path/to/nexora-glass-ui-1.0.0-rc.1.tgz
+npm install /absolute/path/to/nexora-glass-ui-1.0.0.tgz
 ```
 
 ```tsx
@@ -30,7 +30,7 @@ The root entry exports all public APIs. Subpaths /core, /layouts and /theme prov
 After extracting the packed library or installing it in a tools project, run:
 
 ```sh
-npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-1.0.0-rc.1.tgz --template vite
+npx --no-install create-nexora ./my-app --package /absolute/path/to/nexora-glass-ui-1.0.0.tgz --template vite
 cd my-app
 npm install
 npm run dev

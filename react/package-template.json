@@ -1,6 +1,6 @@
 {
   "name": "nexora-glass-ui",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Nexora Liquid Glass-inspired React component library",
   "type": "module",
   "private": true,

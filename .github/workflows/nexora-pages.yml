@@ -32,6 +32,8 @@ jobs:
         run: npm run build
       - name: Check application bundle budgets
         run: npm run test:budget
+      - name: Check public npm registry (read only)
+        run: npm run check:registry
       - name: Build distributable library
         run: npm run build:package
       - name: Verify public package API contract

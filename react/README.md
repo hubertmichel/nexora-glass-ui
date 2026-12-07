@@ -103,3 +103,6 @@ The library stylesheet is scoped to NexoraScope, without global Tailwind reset o
 
 ### Copilot review fix (PR #14)
 Root night token selectors now use :where(.nexora-scope).night, matching the single-class specificity of the base light and nested theme rules. A subsequent exported .nexora-custom-theme stylesheet can override the night preset by normal cascade order. A browser regression applies the actual Graphite export from the built library to the installed Vite consumer, checking accent, ink, gradient, opaque glass fallback and blur tokens, as well as neighboring host and light-scope isolation.
+
+## v1.0.0 private release preparation
+The private distribution manifest now targets 1.0.0. The API contract is unchanged from the validated RC1. CI queries the public npm registry without authentication or publication and records the result in quality-reports/npm-registry.json. A missing public record does not guarantee availability. See RELEASE-NOTES.md and RELEASE-CHECKLIST.md. No license grant or public release/tag is implied; the package remains private until expressly approved.

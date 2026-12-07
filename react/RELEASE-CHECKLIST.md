@@ -17,3 +17,8 @@
 - Configure npm trusted publishing from an approved GitHub Actions workflow/environment, restricted to the official release. Review provenance and registry permissions. Do not store long-lived publish tokens in source.
 - Only after approval, remove private:true from the distribution manifest, set the agreed license and final name, prepare release notes, create a version tag and GitHub release, then publish. This candidate intentionally has no npm publish workflow or public release/tag.
 - Download the tested tarball from the private CI quality artifact and inspect its contents/checksum. Do not publish the RC tarball accidentally.
+
+## Private 1.0.0 preparation
+- The versioned private artifact and proposed release notes are prepared; the API contract checks private:true and version 1.0.0.
+- CI records an unauthenticated registry lookup via npm run check:registry. A 404 only means no public entry was found. If the registry is unavailable, the result is unknown, not available.
+- No publish workflow is enabled. No license is selected. Keep private:true until the owner explicitly approves the final name, license, public distribution, and registry publishing configuration.
