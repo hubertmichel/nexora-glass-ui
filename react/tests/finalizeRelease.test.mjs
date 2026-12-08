@@ -134,3 +134,24 @@ test('generated release notes after the verification records do not prevent an i
  assert.equal((await ensureRelease(existing.api,candidate)).created,false);
  assert.equal(existing.writes.length,0);
 });
+
+test('reject conflicting or duplicate evidence disguised with Markdown list markers or whitespace',async()=>{
+ const initial=mockGitHub();
+ await ensureRelease(initial.api,candidate);
+ const body=initial.writes[1].body.body;
+ const canonical=body.split('\n').find(line=>line.startsWith('- SHA-256'));
+ for(const marker of ['-  ','* ','+ ','1. ','2) ','-\t','  * ']){
+  for(const hash of [candidate.sha256,'d'.repeat(64)]){
+   const variant=marker+canonical.slice(2).replace(candidate.sha256,hash);
+   for(const invalid of [body+'\n'+variant,body.replace(canonical,variant)]){
+    const existing=mockGitHub({tag:{object:{type:'commit',sha:source}},release:{tag_name:'v1.1.1',draft:false,prerelease:false,body:invalid}});
+    await assert.rejects(ensureRelease(existing.api,candidate),/verification evidence.*SHA-256/);
+    assert.equal(existing.writes.length,0);
+   }
+  }
+ }
+ const variant=canonical.replace('of tested','of  tested').replace(candidate.sha256,'d'.repeat(64));
+ const existing=mockGitHub({tag:{object:{type:'commit',sha:source}},release:{tag_name:'v1.1.1',draft:false,prerelease:false,body:body+'\n'+variant}});
+ await assert.rejects(ensureRelease(existing.api,candidate),/verification evidence.*SHA-256/);
+ assert.equal(existing.writes.length,0);
+});

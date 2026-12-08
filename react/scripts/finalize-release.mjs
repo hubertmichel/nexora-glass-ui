@@ -142,7 +142,8 @@ export function validateReleaseEvidence(release,candidate) {
   assert.equal(typeof release.body,'string','Existing release lacks verification evidence; review manually');
   const lines=release.body.split(/\r?\n/).map(line=>line.trim());
   for(const [prefix,expected] of verificationEvidence(candidate)){
-    const records=lines.filter(line=>line.toLowerCase().startsWith(prefix.toLowerCase()));
+    const identify=value=>value.trim().replace(/^(?:[-+*]|\d{1,9}[.)])\s+/,'').replace(/\s+/g,' ').toLowerCase();
+    const records=lines.filter(line=>identify(line).startsWith(identify(prefix)));
     assert.deepEqual(records,[expected],'Release verification evidence missing, duplicate or conflicting: '+prefix+'; review manually');
   }
 }
