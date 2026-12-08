@@ -1,0 +1,108 @@
+name: Nexora finalize published release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Exact public stable version, after npm 2FA approval'
+        required: true
+        type: string
+      staging_run_id:
+        description: 'Successful publish-npm.yml staging run ID'
+        required: true
+        type: string
+      artifact_id:
+        description: 'Optional verified artifact ID (required if multiple attempts)'
+        required: false
+        type: string
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/finalize-release.yml'
+      - 'react/scripts/finalize-release.mjs'
+      - 'react/scripts/check-stage-candidate.mjs'
+      - 'react/tests/finalizeRelease.test.mjs'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test release finalizer without credentials or network
+        run: node --test react/tests/finalizeRelease.test.mjs
+  verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'hubertmichel/nexora-glass-ui'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      source: ${{ steps.inspect.outputs.source }}
+      artifact-id: ${{ steps.inspect.outputs.artifactId }}
+      sha256: ${{ steps.published.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the successful main staging run and artifact identity
+        id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          STAGING_RUN_ID: ${{ inputs.staging_run_id }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
+        run: node react/scripts/finalize-release.mjs inspect
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.staging_run_id }}
+          artifact-ids: ${{ steps.inspect.outputs.artifactId }}
+          merge-multiple: true
+          path: release-input
+      - name: Compare verified archive with the actual public npm tarball
+        id: published
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          STAGING_RUN_ID: ${{ inputs.staging_run_id }}
+        run: node react/scripts/finalize-release.mjs verify
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'hubertmichel/nexora-glass-ui'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: nexora-finalize-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Create immutable release tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          STAGING_RUN_ID: ${{ inputs.staging_run_id }}
+          ARTIFACT_ID: ${{ needs.verify.outputs.artifact-id }}
+          SOURCE_SHA: ${{ needs.verify.outputs.source }}
+          VERIFIED_SHA256: ${{ needs.verify.outputs.sha256 }}
+        run: node react/scripts/finalize-release.mjs release
