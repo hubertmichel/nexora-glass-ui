@@ -126,9 +126,30 @@ async function tagCommit(api,tag) {
   assert.match(object.sha,shaPattern);
   return object.sha;
 }
+// Match the exact verification records written by the finalizer. Missing,
+ // malformed or duplicate evidence requires manual review, not a silent edit.
+function verificationEvidence({version,source,sha256,runId,artifactId}) {
+  return [
+    ['Verified public npm package:', 'Verified public npm package: `'+packageName+'@'+version+'`.'],
+    ['- Source commit:', '- Source commit: `'+source+'`'],
+    ['- SHA-256 of tested and published tarball:', '- SHA-256 of tested and published tarball: `'+sha256+'`'],
+    ['- [Successful staging workflow]', '- [Successful staging workflow](https://github.com/'+repository+'/actions/runs/'+runId+')'],
+    ['- [Verified artifact]', '- [Verified artifact](https://github.com/'+repository+'/actions/runs/'+runId+'/artifacts/'+artifactId+')'],
+    ['- [npm package]', '- [npm package](https://www.npmjs.com/package/'+packageName+'/v/'+version+')']
+  ];
+}
+export function validateReleaseEvidence(release,candidate) {
+  assert.equal(typeof release.body,'string','Existing release lacks verification evidence; review manually');
+  const lines=release.body.split(/\r?\n/).map(line=>line.trim());
+  for(const [prefix,expected] of verificationEvidence(candidate)){
+    const records=lines.filter(line=>line.toLowerCase().startsWith(prefix.toLowerCase()));
+    assert.deepEqual(records,[expected],'Release verification evidence missing, duplicate or conflicting: '+prefix+'; review manually');
+  }
+}
 export async function ensureRelease(api,{version,source,sha256,runId,artifactId}) {
   validateVersion(version);assert.match(source,shaPattern);assert.match(sha256,hashPattern);
   validateId(runId);validateId(artifactId);
+  const candidate={version,source,sha256,runId,artifactId};
   const tag='v'+version;
   const existingTag=await tagCommit(api,tag);
   const existingRelease=await api('/releases/tags/'+tag,{missing:true});
@@ -138,20 +159,18 @@ export async function ensureRelease(api,{version,source,sha256,runId,artifactId}
     assert.equal(existingRelease.tag_name,tag);
     assert.equal(existingRelease.draft,false,'Existing release is a draft; review manually');
     assert.equal(existingRelease.prerelease,false,'Existing release is a prerelease; review manually');
+    validateReleaseEvidence(existingRelease,candidate);
     return {created:false,url:existingRelease.html_url,tag,source};
   }
   if(existingTag===null){
     await api('/git/refs',{method:'POST',body:{ref:'refs/tags/'+tag,sha:source}});
   }
   assert.equal(await tagCommit(api,tag),source,'Tag verification failed');
+  const [intro,...records]=verificationEvidence(candidate).map(([,line])=>line);
   const body=[
-    'Verified public npm package: `'+packageName+'@'+version+'`.',
+    intro,
     '',
-    '- Source commit: `'+source+'`',
-    '- SHA-256 of tested and published tarball: `'+sha256+'`',
-    '- [Successful staging workflow](https://github.com/'+repository+'/actions/runs/'+runId+')',
-    '- [Verified artifact](https://github.com/'+repository+'/actions/runs/'+runId+'/artifacts/'+artifactId+')',
-    '- [npm package](https://www.npmjs.com/package/'+packageName+'/v/'+version+')',
+    ...records,
     '',
     'Published on npm before finalization; no npm write or approval performed by this workflow.'
   ].join('\n');
@@ -159,6 +178,7 @@ export async function ensureRelease(api,{version,source,sha256,runId,artifactId}
   assert.equal(release.tag_name,tag);
   assert.equal(release.draft,false);
   assert.equal(release.prerelease,false);
+  validateReleaseEvidence(release,candidate);
   assert.equal(await tagCommit(api,tag),source);
   return {created:true,url:release.html_url,tag,source};
 }

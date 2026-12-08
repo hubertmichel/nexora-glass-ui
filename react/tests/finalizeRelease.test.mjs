@@ -72,7 +72,7 @@ function mockGitHub({tag=null,release=null,failRelease=false}={}){
    if(path==='/git/refs'){tag={object:{type:'commit',sha:body.sha}};return tag;}
    if(path==='/releases'){
     if(failRelease)throw Error('Release write failed');
-    release={tag_name:body.tag_name,draft:body.draft,prerelease:body.prerelease,html_url:'https://github.com/'+repository+'/releases/tag/'+body.tag_name};return release;
+    release={tag_name:body.tag_name,draft:body.draft,prerelease:body.prerelease,body:body.body,html_url:'https://github.com/'+repository+'/releases/tag/'+body.tag_name};return release;
    }
   }
   if(path.startsWith('/git/ref/tags/'))return tag;
@@ -106,4 +106,31 @@ test('never move a conflicting tag or overwrite an existing draft',async()=>{
  const draft=mockGitHub({tag:{object:{type:'commit',sha:source}},release:{tag_name:'v1.1.1',draft:true,prerelease:false}});
  await assert.rejects(ensureRelease(draft.api,candidate),/draft/);
  assert.equal(draft.writes.length,0);
+});
+
+test('reject conflicting checksum evidence without changing an existing stable release',async()=>{
+ const initial=mockGitHub();
+ await ensureRelease(initial.api,candidate);
+ const body=initial.writes[1].body.body.replace(candidate.sha256,'d'.repeat(64));
+ const existing=mockGitHub({tag:{object:{type:'commit',sha:source}},release:{tag_name:'v1.1.1',draft:false,prerelease:false,body}});
+ await assert.rejects(ensureRelease(existing.api,candidate),/verification evidence.*SHA-256/);
+ assert.equal(existing.writes.length,0);
+});
+test('reject missing, malformed, duplicate or contradictory release verification records without writes',async()=>{
+ const initial=mockGitHub();
+ await ensureRelease(initial.api,candidate);
+ const body=initial.writes[1].body.body;
+ const checksumLine=body.split('\n').find(line=>line.startsWith('- SHA-256'));
+ for(const invalid of [null,'Legacy release notes',body.replace(checksumLine,''),body.replace(checksumLine,'- SHA-256 of tested and published tarball: invalid'),body+'\n'+checksumLine,body+'\n'+checksumLine.replace(candidate.sha256,'d'.repeat(64)),body.replace('/actions/runs/123/artifacts/456','/actions/runs/123/artifacts/789'),body.replace('- Source commit: `'+source+'`','- Source commit: `'+other+'`')]){
+  const existing=mockGitHub({tag:{object:{type:'commit',sha:source}},release:{tag_name:'v1.1.1',draft:false,prerelease:false,body:invalid}});
+  await assert.rejects(ensureRelease(existing.api,candidate),/verification evidence/i);
+  assert.equal(existing.writes.length,0);
+ }
+});
+test('generated release notes after the verification records do not prevent an idempotent retry',async()=>{
+ const initial=mockGitHub();
+ await ensureRelease(initial.api,candidate);
+ const existing=mockGitHub({tag:{object:{type:'commit',sha:source}},release:{tag_name:'v1.1.1',draft:false,prerelease:false,body:initial.writes[1].body.body+'\r\n\r\n## Changes\r\n- Fix keyboard navigation',html_url:'https://github.com/'+repository+'/releases/tag/v1.1.1'}});
+ assert.equal((await ensureRelease(existing.api,candidate)).created,false);
+ assert.equal(existing.writes.length,0);
 });
