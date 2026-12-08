@@ -65,7 +65,7 @@ try{
    await writeFile(join(target,'node-resolution.mts'),[
     "import { createElement } from 'react';",
     "import { GlassCard, type GlassCardProps, NexoraScope, type NexoraScopeProps } from 'nexora-glass-ui';",
-    "import { GlassInput, type GlassInputProps, type Toast, GlassDataTable, type GlassDataColumn, GlassBadge, GlassProgress, GlassAccordion, GlassTimeline, GlassEmptyState } from 'nexora-glass-ui/core';",
+    "import { GlassInput, type GlassInputProps, type Toast, GlassDataTable, type GlassDataColumn, GlassBadge, GlassProgress, GlassAccordion, GlassTimeline, GlassEmptyState, GlassSkeleton, GlassAlert, GlassTooltip, type GlassSkeletonProps, type GlassAlertProps, type GlassTooltipProps } from 'nexora-glass-ui/core';",
     "import { GlassChart, type DashboardLayout, defaultLayout } from 'nexora-glass-ui/layouts';",
     "import { themePresets, type ThemeDraft } from 'nexora-glass-ui/theme';",
     "const card: GlassCardProps = { variant: 'elevated' };",
@@ -76,6 +76,10 @@ try{
     "const toast: Toast = { id: '1', title: 'Ready', tone: 'success' };",
     "const columns: GlassDataColumn<{id:string;count:number}>[] = [{id:'count',label:'Count',value:row=>row.count}];",
     "const table = createElement(GlassDataTable<{id:string;count:number}>, {label:'Rows',rows:[{id:'1',count:1}],columns,getRowId:row=>row.id});",
+    "const skeleton: GlassSkeletonProps = {label:'Loading',variant:'card'};",
+    "const alert: GlassAlertProps = {title:'Review',tone:'warning',announcement:'polite'};",
+    "const tooltip: GlassTooltipProps = {label:'Help',content:'More information'};",
+    "void [createElement(GlassSkeleton,skeleton),createElement(GlassAlert,alert),createElement(GlassTooltip,tooltip)];",
     "void [table,GlassBadge,GlassProgress,GlassAccordion,GlassTimeline,GlassEmptyState];",
     "void [createElement(NexoraScope, scope, createElement(GlassCard, card)), createElement(GlassInput, field), GlassChart, layout, theme, toast];"
    ].join('\n'));

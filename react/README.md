@@ -118,3 +118,6 @@ Registry-mode create-nexora scaffolding pins the installed package version; loca
 
 ## v1.1.0 — Advanced Components
 Six additive components in the core/root exports, examples in Storybook, unit tests and Chromium checks. See PACKAGE.md for usage, constraints and migration-free adoption. The new version remains a candidate until CI and the maintainer approve staging/publication.
+
+## v1.1.1 — Feedback Components
+Adds GlassSkeleton, GlassAlert and GlassTooltip. See PACKAGE.md and Components/Feedback in Storybook. Candidate until CI and maintainer approval.

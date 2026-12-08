@@ -1,12 +1,19 @@
 # Nexora UI Kit — release notes
 
-## 1.1.0 — Advanced Components (candidate)
+## 1.1.1 — Feedback Components (candidate)
+
+- Add GlassSkeleton, GlassAlert and GlassTooltip to the core and root exports without new runtime dependencies.
+- Finite loading animation with reduced-effects/reduced-motion support; textual alert severity and opt-in live announcements; accessible tooltip descriptions, keyboard dismissal and viewport-aware positioning.
+- Add Storybook examples, positioning unit tests, browser regressions and installed-package type checks.
+- Preserve the released v1.1.0 demo. Candidate only until CI and maintainer approval.
+
+## 1.1.0 — Advanced Components (released 2026-12-08)
 
 - Six additional core exports: GlassDataTable, GlassBadge, GlassProgress, GlassAccordion, GlassTimeline and GlassEmptyState.
 - Native table, details and progress semantics; keyboard sorting/paging; responsive table scrolling; text status labels.
 - Typed API, Storybook examples, pure helper tests, browser regression tests and installed consumer declaration checks.
 - No new runtime dependencies or breaking changes to existing exports.
-- Preserve v1.0.1 demo and use the approved stage-only OIDC workflow after CI and maintainer acceptance.
+- Released via stage-only OIDC run 48036814367 and maintainer approval; tag v1.1.0 points to 824f654f17b14175ecb09461b551d1ecdaf9d655. v1.0.1 demo preserved.
 
 ## 1.0.1 — Developer Experience & Trusted Publishing (released 2026-12-07)
 

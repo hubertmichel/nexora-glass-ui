@@ -105,3 +105,19 @@ export default function App() {
 - GlassEmptyState: title, description and optional caller-provided action.
 
 See Storybook Components/AdvancedComponents for examples. Existing APIs remain unchanged.
+
+## Feedback components (1.1.1)
+
+```tsx
+import {GlassSkeleton, GlassAlert, GlassTooltip} from 'nexora-glass-ui/core';
+
+<GlassSkeleton label="Loading projects" variant="card" lines={3}/>
+<GlassAlert title="Approval required" tone="warning">Review this release.</GlassAlert>
+<GlassTooltip label="Release policy" content="Only maintainers can approve releases."/>
+```
+
+- GlassSkeleton provides text, avatar and card placeholders. Set a meaningful loading label. Motion is finite (4.2 seconds) and disabled with reduced motion or reduced effects. Remove when the content is ready.
+- GlassAlert uses visible severity text, optional action and caller-controlled dismissal. Static messages default to no live announcement; opt into polite or assertive announcements when appropriate. Keep interactive actions outside the message. The caller manages removal and focus after dismissing.
+- GlassTooltip uses a labeled native button and noninteractive text, linked through aria-describedby. Hover, focus or touch opens; Escape and outside pointer interaction dismiss. It flips between top and bottom and clamps to the viewport. It stays inside the nearest Nexora scope rather than using a portal; ancestors with overflow clipping or transformed coordinate spaces may constrain it. Do not put interactive content in tooltips; use GlassDialog for that. Avoid hiding essential information in a tooltip.
+
+See Storybook Components/Feedback for examples. Existing APIs are preserved.
