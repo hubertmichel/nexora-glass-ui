@@ -82,7 +82,7 @@ test('conditionally mounted live alert starts empty then announces and keeps its
 test('oversized tooltip stays bounded and can be read with the keyboard while focus remains on trigger',async({page})=>{
  await page.setViewportSize({width:390,height:220});
  await page.goto('/iframe.html?id=components-feedback--long-tooltip&viewMode=story');
- const trigger=page.getByRole('button',{name:'Long help'});
+ const trigger=page.getByRole('button',{name:'Long help',exact:true});
  await trigger.focus();
  const tip=page.getByRole('tooltip');
  await expect(tip).toBeVisible();
@@ -108,8 +108,8 @@ test('oversized tooltip stays bounded and can be read with the keyboard while fo
 test('Tab skips an overflowing tooltip and reaches the next control',async({page})=>{
  await page.setViewportSize({width:390,height:220});
  await page.goto('/iframe.html?id=components-feedback--long-tooltip&viewMode=story');
- const trigger=page.getByRole('button',{name:'Long help'});
- const next=page.getByRole('button',{name:'After long help'});
+ const trigger=page.getByRole('button',{name:'Long help',exact:true});
+ const next=page.getByRole('button',{name:'After long help',exact:true});
  await trigger.focus();
  const tip=page.getByRole('tooltip');
  await expect(tip).toBeVisible();
