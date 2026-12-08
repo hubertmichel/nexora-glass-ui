@@ -14,11 +14,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/publish-npm.yml'
-      - 'react/scripts/verify-release-archive.mjs'
-      - 'react/scripts/check-stage-candidate.mjs'
-      - 'react/tests/stageCandidate.test.mjs'
-      - 'react/package-template.json'
-      - 'react/PUBLISHING.md'
+      - 'react/**'
 permissions:
   contents: read
 jobs:

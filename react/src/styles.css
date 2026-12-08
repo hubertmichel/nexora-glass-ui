@@ -158,3 +158,48 @@ body[data-effects=reduced]::before,body[data-effects=reduced]::after{display:non
  .spring-indicator{display:none}
  :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
 }
+
+/* v1.1 — advanced components */
+.glass-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid currentColor;font-size:var(--font-small);font-weight:650;line-height:1.45;color:var(--ink);background:var(--glass-fallback);overflow-wrap:anywhere}
+.glass-badge[data-tone=info]{color:var(--accent)}
+.glass-badge[data-tone=success]{color:var(--trend-positive)}
+.glass-badge[data-tone=warning]{color:var(--ink);border-style:dashed}
+.glass-badge[data-tone=error]{color:var(--field-error)}
+.glass-badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.glass-progress{min-width:0;display:grid;gap:6px}
+.glass-progress-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:var(--font-small);font-weight:600;overflow-wrap:anywhere}
+.glass-progress progress{display:block;width:100%;height:10px;accent-color:var(--accent);border:0;border-radius:999px;overflow:hidden;background:var(--glass-fallback)}
+.glass-progress progress::-webkit-progress-bar{background:var(--glass-fallback)}
+.glass-progress progress::-webkit-progress-value{background:var(--accent)}
+.glass-progress progress::-moz-progress-bar{background:var(--accent)}
+.glass-accordion{display:grid;gap:8px}
+.glass-accordion-item{border:1px solid var(--edge);background:var(--glass);border-radius:var(--radius-md)}
+.glass-accordion-item summary{padding:12px;min-height:44px;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.glass-accordion-content{padding:0 12px 12px}
+.glass-timeline{margin:0;padding:0 0 0 22px;list-style:decimal;display:grid;gap:14px}
+.glass-timeline li{padding:0 0 12px 10px;border-inline-start:2px solid var(--edge);overflow-wrap:anywhere}
+.glass-timeline-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.glass-timeline time,.glass-timeline-time,.glass-timeline-description{color:var(--muted);font-size:var(--font-small)}
+.glass-timeline-description{margin-top:5px}
+.glass-empty-state{padding:24px 12px;text-align:center;display:grid;gap:8px;justify-items:center;overflow-wrap:anywhere}
+.glass-empty-state>div{color:var(--muted)}
+.glass-data-table{display:grid;gap:12px;min-width:0;max-width:100%}
+.glass-table-scroll{overflow:auto;max-width:100%;min-width:0;border:1px solid var(--edge);border-radius:var(--radius-md)}
+.glass-table{border-collapse:collapse;width:100%;min-width:520px;text-align:start;color:var(--ink);font:inherit}
+.glass-table caption{text-align:start;padding:12px;font-weight:650;background:var(--glass-fallback)}
+.glass-table th,.glass-table td{text-align:start;vertical-align:middle;border-bottom:1px solid var(--edge);padding:10px 12px}
+.glass-table th{background:var(--glass-fallback);font-weight:650}
+.glass-table tr:last-child td{border-bottom:0}
+.glass-table-sort{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 4px;color:var(--ink);font:inherit;font-weight:650;background:none;border:0;cursor:pointer}
+.glass-table-sort span{color:var(--accent)}
+.glass-table-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:var(--font-small);color:var(--muted)}
+.glass-table-pager{display:flex;flex-wrap:wrap;gap:8px}
+.glass-table-pager button{min-height:44px}
+.glass-table-scroll:focus-visible,.glass-table-sort:focus-visible,.glass-accordion-item summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.glass-advanced-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1100px;margin:auto}
+.glass-advanced-demo>.card{min-width:0;margin:0}
+.glass-advanced-demo>.card:first-child{grid-column:1/-1}
+@media(max-width:700px){.glass-advanced-demo{grid-template-columns:minmax(0,1fr)}}
+body[data-effects=reduced] .glass-accordion-item{background:var(--glass-fallback)}
+@media(prefers-reduced-transparency:reduce){.glass-accordion-item{background:var(--glass-fallback)}}
+@media(forced-colors:active){.glass-badge,.glass-accordion-item,.glass-table-scroll,.glass-table th,.glass-table td{border-color:CanvasText}.glass-progress progress{forced-color-adjust:auto}}

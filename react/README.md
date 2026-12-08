@@ -12,7 +12,7 @@ npm run preview
 ```
 Install generates package-lock.json locally; this repository does not yet track a lockfile. CI uses npm install.
 ## Current release
-The 1.0.0 stable version is published on npm. This branch prepares 1.0.1 (Developer Experience & Trusted Publishing). See PACKAGE.md for consumer setup. The older version-specific sections below record historical states, not the current publication status.
+The 1.0.0 stable version is published on npm. Version 1.0.1 is published; this branch prepares 1.1.0 (Advanced Components). See PACKAGE.md for consumer setup. The older version-specific sections below record historical states, not the current publication status.
 
 ## Architecture
 - `src/components/Sidebar.tsx`: controlled sidebar, typed props, project accordion and theme switch.
@@ -115,3 +115,6 @@ The owner approved private:false for the npm distribution manifest. The developm
 
 ## v1.0.1 — Developer Experience & Trusted Publishing
 Registry-mode create-nexora scaffolding pins the installed package version; local tarball mode remains available. The packed archive is still installed and compiled in independent Vite/Next consumers. Updated npm-first docs and stage-only OIDC release workflow. The new npm version is not yet published; the initial v1.0.0 remains unchanged.
+
+## v1.1.0 — Advanced Components
+Six additive components in the core/root exports, examples in Storybook, unit tests and Chromium checks. See PACKAGE.md for usage, constraints and migration-free adoption. The new version remains a candidate until CI and the maintainer approve staging/publication.

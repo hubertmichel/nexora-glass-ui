@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 const expected={
- core:['Avatar','GlassButton','GlassCard','GlassCommandPalette','GlassDialog','GlassDropdown','GlassInput','GlassModal','GlassTabs','GlassToast','Icon','NexoraScope','PageHeading','Sidebar','StatCard','addToast','filterCommands','motionPresets','removeToast','useReducedMotion'],
+ core:['GlassDataTable','GlassBadge','GlassProgress','GlassAccordion','GlassTimeline','GlassEmptyState','Avatar','GlassButton','GlassCard','GlassCommandPalette','GlassDialog','GlassDropdown','GlassInput','GlassModal','GlassTabs','GlassToast','Icon','NexoraScope','PageHeading','Sidebar','StatCard','addToast','filterCommands','motionPresets','removeToast','useReducedMotion'],
  layouts:['GlassChart','GlassDashboard','GlassNavigation','GlassSplitView','GlassWidget','clampSplit','defaultLayout','moveWidget','normalizeLayout','readLayout','resizeWidget','saveLayout','storageKey','templateIds','templates'],
  theme:['ThemeBuilder','bestButtonInk','contrastRatio','effectsStorageKey','exportThemeCss','exportThemeJson','importThemeJson','normalizeEffects','normalizeTheme','readEffects','readThemeDraft','saveEffects','saveThemeDraft','themeContrast','themePresets','themeStorageKey','themeVariables','useEffectsMode','useTheme']
 };
