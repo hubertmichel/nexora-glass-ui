@@ -21,3 +21,5 @@ export { normalizeEffects, readEffects, saveEffects, effectsStorageKey, type Eff
 export { useEffectsMode } from '../useEffectsMode';
 
 export { GlassDataTable, GlassBadge, GlassProgress, GlassAccordion, GlassTimeline, GlassEmptyState, type GlassDataColumn, type GlassDataTableProps, type GlassBadgeProps, type GlassTone, type GlassProgressProps, type GlassAccordionItem, type GlassAccordionProps, type GlassTimelineItem, type GlassTimelineProps, type GlassEmptyStateProps } from '../components/AdvancedComponents';
+
+export { GlassSkeleton, GlassAlert, GlassTooltip, type GlassSkeletonProps, type GlassSkeletonVariant, type GlassAlertProps, type GlassTooltipProps, type GlassTooltipPlacement } from '../components/Feedback';
