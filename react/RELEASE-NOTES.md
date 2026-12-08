@@ -5,6 +5,7 @@
 - Add GlassSkeleton, GlassAlert and GlassTooltip to the core and root exports without new runtime dependencies.
 - Finite loading animation with reduced-effects/reduced-motion support; textual alert severity and opt-in live announcements; accessible tooltip descriptions, keyboard dismissal and viewport-aware positioning.
 - Add Storybook examples, positioning unit tests, browser regressions and installed-package type checks.
+- Address post-merge Copilot review before staging: mount empty atomic live regions before announcements; bound oversized tooltips and support keyboard scrolling from their triggers.
 - Preserve the released v1.1.0 demo. Candidate only until CI and maintainer approval.
 
 ## 1.1.0 — Advanced Components (released 2026-12-08)

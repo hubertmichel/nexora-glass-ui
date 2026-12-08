@@ -51,3 +51,73 @@ test('reduced effects disables skeleton animation independently of system motion
  await page.goto('/iframe.html?id=components-feedback--reduced-effects&viewMode=story');
  await expect(page.locator('.glass-skeleton-block')).toHaveCSS('animation-name','none');
 });
+
+test('conditionally mounted live alert starts empty then announces and keeps its node on update',async({page})=>{
+ await page.goto(workspace);
+ const alert=page.locator('.glass-alert').filter({hasText:'Request failed'});
+ await alert.getByRole('button',{name:'Dismiss Request failed'}).click();
+ await expect(alert).toHaveCount(0);
+ await page.evaluate(()=>{
+  let region:Element|null=null;
+  const observer=new MutationObserver(()=>{
+   const next=document.querySelector('.glass-alert-message[role="status"]');
+   if(next && next!==region){
+    region=next;
+    next.setAttribute('data-initially-empty',String(!next.textContent?.trim()));
+   }
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+ });
+ await page.getByRole('button',{name:'Restore alert'}).click();
+ const status=alert.getByRole('status');
+ await expect(status).toHaveAttribute('data-initially-empty','true');
+ await expect(status).toHaveAttribute('aria-atomic','true');
+ await expect(status).toContainText('Request failed');
+ await status.evaluate(el=>el.setAttribute('data-persistent','yes'));
+ await alert.getByRole('button',{name:'Retry'}).click();
+ await expect(status).toHaveAttribute('data-persistent','yes');
+ await expect(status).toContainText('Attempt 1.');
+ await expect(status.getByRole('button')).toHaveCount(0);
+});
+test('oversized tooltip stays bounded and can be read with the keyboard while focus remains on trigger',async({page})=>{
+ await page.setViewportSize({width:390,height:220});
+ await page.goto('/iframe.html?id=components-feedback--long-tooltip&viewMode=story');
+ const trigger=page.getByRole('button',{name:'Long help',exact:true});
+ await trigger.focus();
+ const tip=page.getByRole('tooltip');
+ await expect(tip).toBeVisible();
+ await expect(trigger).toHaveAttribute('aria-keyshortcuts',/PageDown/);
+ await expect(tip).toHaveAttribute('tabindex','-1');
+ const hint=tip.locator('.glass-tooltip-scroll-hint');
+ await expect(hint).toHaveCSS('position','static');
+ await expect.poll(async()=>{const r=await tip.boundingBox();return !!r&&r.y>=7&&r.y+r.height<=213;}).toBe(true);
+ await expect.poll(()=>tip.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+ await trigger.press('PageDown');
+ await expect.poll(()=>tip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ await expect.poll(()=>tip.evaluate(el=>{const cue=el.querySelector('.glass-tooltip-scroll-hint');return !!cue&&cue.getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1;})).toBe(true);
+ await trigger.press('End');
+ await expect.poll(()=>tip.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThan(2);
+ await trigger.press('Home');
+ await expect.poll(()=>tip.evaluate(el=>el.scrollTop)).toBe(0);
+ await expect(trigger).toBeFocused();
+ await trigger.press('Escape');
+ await expect(tip).not.toBeVisible();
+ await expect(trigger).toBeFocused();
+});
+
+test('Tab skips an overflowing tooltip and reaches the next control',async({page})=>{
+ await page.setViewportSize({width:390,height:220});
+ await page.goto('/iframe.html?id=components-feedback--long-tooltip&viewMode=story');
+ const trigger=page.getByRole('button',{name:'Long help',exact:true});
+ const next=page.getByRole('button',{name:'After long help',exact:true});
+ await trigger.focus();
+ const tip=page.getByRole('tooltip');
+ await expect(tip).toBeVisible();
+ await expect(trigger).toHaveAttribute('aria-keyshortcuts',/PageDown/);
+ await trigger.press('Tab');
+ await expect(next).toBeFocused();
+ await expect(tip).not.toBeVisible();
+ await next.press('Shift+Tab');
+ await expect(trigger).toBeFocused();
+ await expect(tip).toBeVisible();
+});
