@@ -113,7 +113,7 @@ export function GlassTooltip({label, content, placement = 'top', onClick}: Glass
         else if(event.key==='Home'||event.key==='End'){event.preventDefault();node.scrollTop=event.key==='Home'?0:node.scrollHeight;}
       }}
       onClick={onClick}>{label}</button>
-    <span ref={tip} id={id} role="tooltip" hidden={!open} className="glass-tooltip"
+    <span ref={tip} id={id} role="tooltip" tabIndex={-1} hidden={!open} className="glass-tooltip"
       data-placement={position?.placement ?? placement}
       style={position ? {left:position.left,top:position.top,maxHeight:position.maxHeight} : {visibility:'hidden'}}>
       {overflowing && <span className="glass-tooltip-scroll-hint" aria-hidden="true">↑ ↓ / PgUp / PgDn to scroll</span>}

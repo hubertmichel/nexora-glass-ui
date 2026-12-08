@@ -87,10 +87,14 @@ test('oversized tooltip stays bounded and can be read with the keyboard while fo
  const tip=page.getByRole('tooltip');
  await expect(tip).toBeVisible();
  await expect(trigger).toHaveAttribute('aria-keyshortcuts',/PageDown/);
+ await expect(tip).toHaveAttribute('tabindex','-1');
+ const hint=tip.locator('.glass-tooltip-scroll-hint');
+ await expect(hint).toHaveCSS('position','static');
  await expect.poll(async()=>{const r=await tip.boundingBox();return !!r&&r.y>=7&&r.y+r.height<=213;}).toBe(true);
  await expect.poll(()=>tip.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  await trigger.press('PageDown');
  await expect.poll(()=>tip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ await expect.poll(()=>tip.evaluate(el=>{const cue=el.querySelector('.glass-tooltip-scroll-hint');return !!cue&&cue.getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1;})).toBe(true);
  await trigger.press('End');
  await expect.poll(()=>tip.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThan(2);
  await trigger.press('Home');
@@ -99,4 +103,21 @@ test('oversized tooltip stays bounded and can be read with the keyboard while fo
  await trigger.press('Escape');
  await expect(tip).not.toBeVisible();
  await expect(trigger).toBeFocused();
+});
+
+test('Tab skips an overflowing tooltip and reaches the next control',async({page})=>{
+ await page.setViewportSize({width:390,height:220});
+ await page.goto('/iframe.html?id=components-feedback--long-tooltip&viewMode=story');
+ const trigger=page.getByRole('button',{name:'Long help'});
+ const next=page.getByRole('button',{name:'After long help'});
+ await trigger.focus();
+ const tip=page.getByRole('tooltip');
+ await expect(tip).toBeVisible();
+ await expect(trigger).toHaveAttribute('aria-keyshortcuts',/PageDown/);
+ await trigger.press('Tab');
+ await expect(next).toBeFocused();
+ await expect(tip).not.toBeVisible();
+ await next.press('Shift+Tab');
+ await expect(trigger).toBeFocused();
+ await expect(tip).toBeVisible();
 });

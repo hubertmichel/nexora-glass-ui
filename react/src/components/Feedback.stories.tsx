@@ -24,4 +24,4 @@ export const Workspace:Story={};
 export const EdgeTooltip:Story={render:()=> <div style={{display:'flex',justifyContent:'flex-end'}}><GlassTooltip label="Edge help" content="This tooltip adapts to the available viewport space." placement="top"/></div>};
 export const ReducedEffects:Story={render:()=> <NexoraScope effects="reduced"><GlassSkeleton label="Loading report" variant="card"/></NexoraScope>};
 
-export const LongTooltip:Story={render:()=> <div style={{display:'flex',justifyContent:'flex-end'}}><GlassTooltip label="Long help" content={Array.from({length:24},(_,i)=>'Detail '+(i+1)+': Review the deployment and confirm the policy before continuing.').join(' ')+' End of help.'}/></div>};
+export const LongTooltip:Story={render:()=> <div style={{display:'flex',justifyContent:'flex-end'}}><GlassTooltip label="Long help" content={Array.from({length:24},(_,i)=>'Detail '+(i+1)+': Review the deployment and confirm the policy before continuing.').join(' ')+' End of help.'}/><GlassButton>After long help</GlassButton></div>};
