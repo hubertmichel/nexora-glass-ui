@@ -223,9 +223,10 @@ body[data-effects=reduced] .glass-skeleton-line,body[data-effects=reduced] .glas
 .glass-alert-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}.glass-alert-tone{font-size:var(--font-small);font-weight:650;color:var(--muted)}
 .glass-alert-description{margin-top:5px;color:var(--muted)}.glass-alert-actions{display:flex;gap:8px;flex-wrap:wrap}.glass-alert-actions button{min-height:44px}
 .glass-tooltip-anchor{position:relative;display:inline-flex;max-width:100%;vertical-align:middle}
-.glass-tooltip{position:absolute;z-index:25;display:block;width:max-content;max-width:min(240px,calc(100vw - 16px));font-size:var(--font-small);line-height:1.5;overflow-wrap:anywhere;white-space:normal}
+.glass-tooltip{position:absolute;z-index:25;display:block;box-sizing:border-box;width:max-content;max-width:min(240px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;font-size:var(--font-small);line-height:1.5;overflow-wrap:anywhere;white-space:normal}
 .glass-tooltip[hidden]{display:none}
 .glass-tooltip[data-placement=top]{padding-bottom:8px}.glass-tooltip[data-placement=bottom]{padding-top:8px}
+.glass-tooltip-scroll-hint{position:sticky;top:0;display:block;padding:4px 8px;background:var(--glass-fallback);color:var(--ink);font-size:11px;border:1px solid var(--edge);border-radius:var(--radius-sm)}
 .glass-tooltip-content{display:block;padding:9px 12px;border:1px solid var(--edge);border-radius:var(--radius-sm);background:var(--overlay-bg);color:var(--ink);box-shadow:0 6px 20px var(--glass-depth)}
 .glass-feedback-demo{display:grid;gap:16px;max-width:900px;margin:auto}.glass-feedback-demo>.card{display:grid;gap:12px;min-width:0;overflow:visible}
 .glass-feedback-demo .glass-tooltip-anchor{justify-self:start}
